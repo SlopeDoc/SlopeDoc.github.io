@@ -113,6 +113,7 @@ nav:
     - presenter/timings.md
     - presenter/prompter.md
     - presenter/export.md
+    - presenter/export_web.md
     - presenter/record.md
   - limitations.md
   - about.md

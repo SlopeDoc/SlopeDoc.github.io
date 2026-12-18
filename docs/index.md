@@ -20,6 +20,7 @@ The goal is to allow researchers, teachers and geometry lovers to easily illustr
 
 ### Main features:
 
+- :fire: **WEB EXPORT** :fire: look at [this](https://baptiste-genest.github.io/slides/bsp-ot.html)
 - Easy integration of all polyscope primitives and quantities
 - LaTeX compilation, with hot-reloading
 - Slides can be composed in a hot-reloadable YAML deck, editable while running

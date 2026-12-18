@@ -51,6 +51,7 @@ All coordinates in slope are expressed in a relative manner wrt to screen size, 
 | ``--resolution WxH`` | window size, ``1920x1080`` by default |
 | ``--export`` | render the deck to a PDF and quit, see [exporting](presenter/export.md) |
 | ``--export_transitions <n>`` | the same, sampling ``n`` stills through each slide change |
+| ``--export_web`` | turn the deck into a web page and quit, see [exporting to a web page](presenter/export_web.md) |
 | ``--record`` | render the deck to an mp4 and quit, see [recording](presenter/record.md) |
 | ``--fps <n>`` | frame rate of a recording, ``30`` by default |
 | ``--record_dwell <s>`` | seconds a settled slide is held while recording, ``2`` by default |
