@@ -52,6 +52,8 @@ All coordinates in slope are expressed in a relative manner wrt to screen size, 
 | ``--export`` | render the deck to a PDF and quit, see [exporting](presenter/export.md) |
 | ``--export_transitions <n>`` | the same, sampling ``n`` stills through each slide change |
 | ``--export_web`` | turn the deck into a web page and quit, see [exporting to a web page](presenter/export_web.md) |
+| ``--shot <i>`` | draw slide ``i`` (from 0) to ``slope_cache/shots/slide_<i>.png`` with a ``status.json`` (titles, errors) and quit, with no window |
+| ``--shot <i>@t1,t2,...`` | the same slide at these seconds after the slide change, side by side |
 | ``--record`` | render the deck to an mp4 and quit, see [recording](presenter/record.md) |
 | ``--fps <n>`` | frame rate of a recording, ``30`` by default |
 | ``--record_dwell <s>`` | seconds a settled slide is held while recording, ``2`` by default |
