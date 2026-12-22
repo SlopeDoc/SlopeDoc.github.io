@@ -8,12 +8,12 @@ Slope can render your whole presentation to a PDF, one page per slide. Launch wi
 ./project_exe --project_path /home/.../slope_project --export
 ```
 
-This runs headless and writes ``<project_path>/<project name>.pdf`` in one pass. The project name is whatever you passed to ``show.init(...)`` (see the [tutorial](../../tutorial)).
+This opens no window and writes ``<project_path>/<project name>.pdf``. The project name is the one you gave to ``show.init(...)`` (see the [tutorial](../../tutorial)).
 
-### What part of the slides are captured
+### What is captured
 
-- every primitive's clock is set to 10 seconds, to capture animation at a "rest pose", complex animations/GIFs cannot be properly captured (yet)
-- the slide's camera is applied directly, skipping any [``flyTo`` flight](../../Primitives/camera)
-- a screenshot (including the ImGui-drawn UI, etc...) is taken for each slide, then all of them are concatenated into the PDF with ImageMagick's ``convert``
+- the clock of every primitive is set to 10 seconds, so that most animations have settled. Complex animations and GIFs are not captured well (yet)
+- the camera of the slide is used directly, without any [``flyTo`` flight](../../Primitives/camera)
+- a screenshot of each slide is taken, including the ImGui widgets, then they are all put in the PDF with ImageMagick's ``convert``
 
 

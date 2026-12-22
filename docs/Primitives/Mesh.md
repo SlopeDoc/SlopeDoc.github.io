@@ -20,11 +20,11 @@ What would we do without meshes? You can load one either from a file or a handma
 
 ## Scalar fields
 
-While you could display a scalar field by using the common approach of [Quantities](../quantities), 
-slope offers a custom wrapper for scalar fields for a proper continuous intro/outro display.
+You can display a scalar field with [Quantities](../quantities), as for any field.
+But slope also has its own scalar field, which appears and disappears smoothly.
 
 ??? note "```c++ MeshScalarField::Add(const Mesh::MeshPtr& mesh, const std::string& name, const Vec& values, const std::string& colormap = 'viridis'); ```"
-    - ```const Mesh::MeshPtr& mesh``` the mesh carrying the field.
+    - ```const Mesh::MeshPtr& mesh``` the mesh the field is on.
     - ```const std::string& name``` the quantity name, as polyscope shows it.
     - ```const Vec& values``` one value per vertex (```scalars``` also accepted).
     - ```const std::string& colormap``` any polyscope colormap.
@@ -33,9 +33,9 @@ slope offers a custom wrapper for scalar fields for a proper continuous intro/ou
       the field's minimum by default.
 
 
-    ```scalar color_split``` fraction of the intro spent fading the mesh
-      colour to ```colormap(baseline)``` before the field grows, so the surface
-      colour does not change abruptly. ```0``` disables that stage.
+    ```scalar color_split``` the mesh first fades to the
+      colour ```colormap(baseline)```, then the field grows, so that the colour does not
+      change suddenly. This is the fraction of the intro used for the fade, ```0``` for no fade.
 
 
 
@@ -49,4 +49,4 @@ slope offers a custom wrapper for scalar fields for a proper continuous intro/ou
   color: "#d08040"
 ```
 
-It also takes the `transform:` of every [scene item](../polyscope_primitives#deck-format).
+It also takes a `transform:`, like every [scene item](../polyscope_primitives#deck-format).

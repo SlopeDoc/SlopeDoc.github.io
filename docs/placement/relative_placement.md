@@ -5,12 +5,12 @@ title: Relative
 Primitives can be placed with respect to another one. The main way to do so is with:
 
 !!! note "```PlaceRelative(ScreenPrimitivePtr A,ScreenPrimitivePtr other,placeX X,placeY Y,scalar paddingX,scalar paddingY)```"
-    - ```ScreenPrimitivePtr A``` primitive to place wrt to B
-    - ```ScreenPrimitivePtr other``` reference Primitive
+    - ```ScreenPrimitivePtr A``` primitive to place
+    - ```ScreenPrimitivePtr other``` the reference primitive
     - ```placeX X``` can be:  ```REL_LEFT, ABS_LEFT, CENTER_X,SAME_X,REL_RIGHT,ABS_RIGHT``` for example ```REL_LEFT``` will place A to the left of B, ```ABS_RIGHT``` will place A to the right of the screen
     - ```placeY Y``` can be:  ```REL_TOP, ABS_TOP, CENTER_Y,SAME_Y,REL_BOTTOM,ABS_BOTTOM```
-    - ```scalar paddingX ``` offset in the opposite direction of the placeX in the x-coord
-    - ```scalar paddingY ``` offset in the opposite direction of the placeY in the y-coord
+    - ```scalar paddingX ``` horizontal gap, away from the side given by placeX
+    - ```scalar paddingY ``` vertical gap, away from the side given by placeY
 
 !!! info "Dynamic tracking"
 
@@ -23,13 +23,13 @@ Primitives can be placed with respect to another one. The main way to do so is w
         style="display: block; float: right; margin-left: auto;margin-bottom: auto; margin-right: auto; width: 200px; height: auto;">
     </video>
 
-    The relative placement is dynamic, if the reference primitive moves, the placement is updated:
+    If the reference primitive moves, the other one follows:
     ``` c++
         show << Latex::Add("I'm A")->at("A");
         show << PlaceBelow(Latex::Add("I follow A"),0.03);
     ```
 
-Of course, many wrappers exist over this to simplify stuff for common constructions:
+There are shortcuts for the most common cases:
 
 ### Wrappers:
 
@@ -41,7 +41,7 @@ Of course, many wrappers exist over this to simplify stuff for common constructi
 !!! note "```PlaceAbove(ScreenPrimitivePtr ptr,ScreenPrimitivePtr other,scalar paddingy = 0.01)```"
 
 !!! tip "**Last primitive inserted**"
-    If you don't specify ```other```, then it will use as reference the *last* screen primitive inserted in the slide.
+    If you don't give ```other```, the reference is the *last* screen primitive added to the slide.
     ```c++
     show << Title("Relative is better")->at(TOP);
     show << PlaceBelow(Latex::Add("sub title"),0.1); // will place below title

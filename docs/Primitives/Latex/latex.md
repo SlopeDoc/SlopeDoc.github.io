@@ -2,49 +2,44 @@
 title: Basics
 ---
 
-In order to add text on your slides, you can add Latex, either by hardcoding it in the program, or by [loading](../dynamic) it from an external source (recommended).
+In order to add text on your slides, you can add Latex, either by hardcoding it in the program, or by [loading](../dynamic) it from an external source (recommended if in pure c++, else write in the deck directly).
 
-To make things easier between standard text and formulas, two builders exist:
+There are two builders, one for text and one for formulas:
 
 ```c++
     show << Latex::Add("Some text, can use math $\\pi$");
     show << Formula::Add("\\int_0^1 t dt = 8"); // math mode by default
 ```
 
-Importing latex packages can be easily done using:
+To import a latex package:
 
 ```c++
     Latex::AddToPrefix("\\usepackage{libertine}"); 
     // will be added before ALL latex objects
 ```
 
-Latex files are then hashed and stored in a cache to only generate them once.
+The compiled latex is stored in a cache, so each text is compiled only once.
 
 !!! tip "Full string escape"
-    For complex strings, escaping each \ is painful, remember that C++ offers full string escaping:
+    Escaping each \ in a long string is painful. Remember that C++ has raw strings:
     ```c++
     Latex::Add(R"( much easier like that : $\pi = \int_0^3 1 dt$ )")    
     ```
 
 !!! note "Image resolution"
-    Slope naively converts latex pdf to png, hence we lose the scale invariance of vector graphics. If you want to scale some text to very large you can change the DPI for the conversion, by setting ```slope::Options::PDFtoPNGDensity```.
+    Slope converts latex to png images, so very large text can look blurry. To avoid this, increase the resolution (DPI) of the images with ```slope::Options::PDFtoPNGDensity```.
 
 
 
 ## Deck format
 
-Three item keys produce latex, differing only in where the source comes from and
-whether it is text mode or math mode:
+Two keys create latex, one for text and one for math:
 
 ```yaml
 - latex: \emph{inline} latex   # text mode, written here
   scale: 1.2                   # size multiplier (default: 1)
   width: 300                   # wrapping width in pt, where lines break
 - formula: e^{i\pi}+1=0        # math mode, written here
-- load: my_key                 # from the definitions file, either mode
-  at: my_label                 # defaults to a label derived from the key
+  at: my_label                 # a label, to drag it with the mouse
 ```
 
-`load:` is the one to prefer: the deck keeps the structure of the talk and
-the [definitions file](../../../deck/getting_started) keeps the prose, so
-neither is buried in the other.

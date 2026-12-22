@@ -17,9 +17,9 @@ show << inNextFrame << stack->place(paragraph2);  // registered now :
                                                   // space is reserved
 ```
 
-The layout is computed from **all** registered children, visible or not: a child appearing at a later step fades in at its final position, and earlier children never move.
+The stack keeps space for **all** its children, even those not visible yet. A child that appears at a later step fades in at its final position, and the others do not move.
 
-The stack draws nothing itself. It is a screen primitive so that arrows and [englobing boxes](../shapes) can target the whole block.
+The stack itself draws nothing, but it is a screen primitive, so arrows and [enclosing boxes](../shapes) can target the whole block.
 
 | Field | Effect |
 | --- | --- |

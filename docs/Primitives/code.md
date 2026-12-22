@@ -4,7 +4,7 @@ title: Code and algorithms
 
 ## Step by step code display
 
-If you are doing computer science, algorithms and code is very often something you want to explain.
+If you are doing computer science, algorithms and code are very often something you want to explain.
 You can put a source file on a slide, syntax highlighted, and walk through it
 line by line.
 
@@ -17,7 +17,7 @@ show << code->at("code") << code->reveal(START);
 show << inNextFrame << code->reveal("loop") << code->focus("loop");
 ```
 
-A file edited while the talk runs is re-read on
+If you edit the file while the talk runs, it is reloaded on
 the next frame.
 
 ### Builders
@@ -27,12 +27,12 @@ the next frame.
 !!! note "```c++ Code::FromFile(path file, std::string begin_marker, std::string end_marker);``` — the span between two markers, markers excluded"
 !!! note "```c++ Code::Add(std::string source, CodeLanguage lang = CodeLanguage::PlainText());``` — a string written in C++"
 
-Each constructor takes an optional `CodeLanguage` to override what the extension
-says: `CodeLanguage::ForName("python")`, `ForExtension("py")`.
+Each builder takes an optional `CodeLanguage`, to use another language than the one of the
+extension: `CodeLanguage::ForName("python")`, `ForExtension("py")`.
 
 ## Named regions
 
-To avoid counting lines, you can annotate the source file
+To avoid counting lines, you can add marks in the source file:
 
 ```python
 # slope:begin relax
@@ -42,8 +42,8 @@ for v in verts:
 # slope:here done
 ```
 
-`slope:begin` / `slope:end` name a **region**, `slope:here` a **point**. Marker
-lines are not shown.
+`slope:begin` / `slope:end` give a name to a **region**, and `slope:here` to a **point**. The
+lines with these marks are not shown on the slide.
 
 ## Revealing and focusing
 
@@ -80,34 +80,34 @@ code->style.font_scale   = 2.0f;
 
 | Field | |
 | --- | --- |
-| `font` | any ttf, loaded once, else `Options::CodeFont`, else polyscope's monospace |
-| `font_scale` | on top of the slide state's own scale (default 2.2) |
-| `tracking` | multiplies each glyph's advance, 1 keeps the font's metrics |
+| `font` | any ttf file. By default `Options::CodeFont` if it is set, otherwise the monospace font of polyscope |
+| `font_scale` | font size, multiplied by the scale of the item on the slide (default 2.2) |
+| `tracking` | space between letters, 1 keeps the spacing of the font |
 | `line_spacing` | 1.15 |
 | `padding` | pixels around the block |
 | `line_numbers` | off by default |
-| `absolute_line_numbers` | numbers a slice by its lines in the file, while `reveal` and `focus` stay relative to the loaded portion |
+| `absolute_line_numbers` | for a slice, show the line numbers of the file. `reveal` and `focus` still count from the start of the slice |
 | `dim_factor` | how far the lines outside a focus are dimmed, 1 keeps them opaque |
 
 Every colour is a [named parameter](../../live/params) — `code/text`,
 `code/keyword`, `code/type`, `code/comment`, `code/literal`, `code/preproc`,
 `code/function`, `code/constant`, `code/variable`, `code/operator`,
-`code/line_number`, `code/highlight`, `code/background`. Assigning a literal `Color` to one of the `style` links it to a previously defined color to set a common style.
+`code/line_number`, `code/highlight`, `code/background`. To share a style, set a field of `style` to a `Color` you have already defined.
 
 ## Languages
 
 Highlighting comes from [tree-sitter](https://tree-sitter.github.io/).
-**python, glsl, cpp and yaml** are built by default. As a deck is yaml, slope
-can show its own decks. Changing or adding a grammar is set in cmake
-variables, see [build](../../cmake#code-highlighting).
+**python, glsl, cpp and yaml** are built by default. A deck is yaml, so slope
+can show its own decks. To change or add a language, set the cmake
+variables, see [build](../../cmake#code-syntax-highlighting).
 
-An unknown extension is drawn as plain text.
+A file with an unknown extension is drawn as plain text.
 
 ## Pseudocode
 
-To explain an algorithm you often want pseudocode instead of source code,
-written in the LaTeX. An `Algorithm`
-is that environment, revealed and focused like the code above.
+To explain an algorithm, you often want pseudocode instead of source code.
+An `Algorithm` shows a LaTeX `algorithmic` environment, which you can reveal and
+focus like the code above.
 
 ```c++
 auto algo = Algorithm::FromFile("bfs.tex");
@@ -128,16 +128,16 @@ show << algo->at("pseudocode") << algo->focus("loop");
 \end{algorithmic}
 ```
 
-!!! note "```c++ Algorithm::FromFile(path file, scalar scale = 1, int width = -1);``` — a `.tex` holding the environment"
+!!! note "```c++ Algorithm::FromFile(path file, scalar scale = 1, int width = -1);``` — a `.tex` file with the environment"
 !!! note "```c++ Algorithm::Add(TexObject tex, scalar scale = 1, int width = -1);``` — the same written in C++"
 
 
 
 ### Marks instead of regions
 
-`\slopemark{name}` names the line it sits on, and the
-[cues](#revealing-and-focusing) take those names. `focus("relax")` is the line of
-one mark, `focus("relax", "relaxed")` the span between two.
+`\slopemark{name}` gives a name to its line. Use these names in `reveal` and `focus`,
+[as above](#revealing-and-focusing). `focus("relax")` shows the line of
+one mark, `focus("relax", "relaxed")` the lines between two marks.
 
 
 
@@ -181,5 +181,5 @@ Pseudocode is an `algo:` item, with the same keys:
   reveal: relax           # START, END, a mark, or a line number
 ```
 
-The content of the `.tex` is part of the primitive's identity, so editing it
-while the talk runs recompiles it in place.
+If you edit the `.tex` file while the talk runs, the pseudocode is recompiled
+in place.

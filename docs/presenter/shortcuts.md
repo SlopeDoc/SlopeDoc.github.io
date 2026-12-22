@@ -15,7 +15,7 @@ While a presentation is running, Slope reacts to the keys below.
 
 ### Interactive placement
 
-These act on [persistent screen primitives](../../placement/persistant_placement).
+These keys act on [persistent screen primitives](../../placement/persistant_placement).
 
 | Key / mouse | Action |
 | --- | --- |
@@ -26,18 +26,18 @@ These act on [persistent screen primitives](../../placement/persistant_placement
 | ``Ctrl``+wheel | Rotate the picked primitive |
 | ``H`` | Center it horizontally |
 | ``V`` | Center it vertically |
-| ``Ctrl`` + ``Shift`` + left click | Toggle the primitive in/out of a group selection |
-| ``Ctrl`` + ``Shift`` + drag | Marquee selection: every primitive entirely enclosed by the box joins the group |
-| left drag (with a group selected) | Move the whole group, preserving relative spacing (a short click clears the selection) |
+| ``Ctrl`` + ``Shift`` + left click | Add the primitive to the selected group, or remove it |
+| ``Ctrl`` + ``Shift`` + drag | Draw a selection box. Every primitive entirely inside it joins the group |
+| left drag (with a group selected) | Move the whole group, keeping its spacing (a short click clears the selection) |
 | ``Ctrl`` + ``Z`` | Undo the last move |
 | ``Ctrl`` + ``S`` | Save all dragged positions and edited [parameters](../../live/params) to disk |
-| ``T`` | Transform guizmo editor (3D objects) |
+| ``T`` | Edit the transforms of 3D objects with gizmos |
 
 ### Tools & windows
 
 | Key | Action |
 | --- | --- |
-| ``C`` | Export the current camera view |
+| ``C`` | Save the current camera view |
 | ``D`` | Polyscope GUI |
 | ``L`` | Reload LaTeX (hot reload) |
 | ``E`` | [Editor](../../live/editor) for every hot-reloaded file |

@@ -18,18 +18,18 @@ void main() {
 ```
 
 ??? "Sharing the screen instead of the scene"
-    A flat shader has the same problem one dimension down: it draws into its own rectangle, so
-    `gl_FragCoord.xy / iResolution` means nothing to anything outside it. `screenPoint()` is the
-    answer `polyscopeRay` gives for the 3D case, the position of this fragment on the window,
-    `0..1` with `y` up, wherever the shader is placed and whatever its resolution is.
+    A 2D shader has a similar problem. It draws in its own rectangle, so
+    `gl_FragCoord.xy / iResolution` is a position in this rectangle, not in the window. Use
+    `screenPoint()` to get the position of the current pixel in the window, `0..1` with `y` up,
+    wherever the shader is placed and whatever its resolution.
 
-    That is the space [`vec2` parameters](../../live/params.md) live in, so a point dragged in
-    the panel and the object the shader draws for it stay together.
+    [`vec2` parameters](../../live/params.md) use the same coordinates, so an object drawn by the
+    shader stays exactly under the point you drag.
 
 
 ## Using polyscope depth buffer
 
-To make polyscope objects coherent with a shader, you can use its depth buffer. Call `visibleOverScene` (or any of the other `scene*` functions in `camera.glsl`) and the buffer is passed on automatically:
+With the depth buffer of polyscope, a shader knows which of its objects are behind the 3D scene, and can hide them. Call `visibleOverScene` (or any of the `scene*` functions in `camera.glsl`), and slope gives the depth buffer to the shader automatically.
 
 ## Minimal example
 
@@ -87,4 +87,4 @@ void main() {
 
 
 ??? note "When you need to activate the depth buffer"
-    Currently, the scanner that checks if you need the depth buffer only reads the shader's own text, not what it pulls in through `#include`. A helper header of your own that wraps `visibleOverScene` internally is not detected, the shader that includes it has to call `shader->useSceneDepth()` from C++ instead, once.
+    To know if a shader needs the depth buffer, slope looks for these functions in the text of the shader, but not in the files it includes. If you only call `visibleOverScene` in a file of your own that you `#include`, slope does not see it. In that case, call `shader->useSceneDepth()` once from C++.

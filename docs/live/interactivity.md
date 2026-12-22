@@ -4,7 +4,7 @@ title: Interactivity & Widgets
 
 Since Slope works on top of polyscope, you keep the control over the camera with usual mouse control.
 
-To make interactive presentations, you can use ImGui widgets as a primitive:
+To make a presentation interactive, add ImGui widgets as primitives:
 ```c++
     float* f = new float(1); // make sure to allocate on heap
 
@@ -27,6 +27,6 @@ To make interactive presentations, you can use ImGui widgets as a primitive:
 
 ## Widgets, or parameters ?
 
-A widget is for values the audience should see you change, and costs a heap-allocated value and a callback.
+Use a widget for values the audience should see you change. It needs a heap-allocated value and a callback.
 
-A value you are only tuning while preparing is a [tunable parameter](params.md) instead: one line, a slider in the Tuner panel, saved to disk. Anything with more structure than a number is a [Lua snippet](snippets.md).
+For a value you only tune while preparing the talk, use a [tunable parameter](params.md). It takes one line, gives you a slider in the Tuner panel, and is saved to disk. For anything more complex than a number, use a [Lua snippet](snippets.md).

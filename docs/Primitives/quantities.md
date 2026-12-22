@@ -2,11 +2,12 @@
 title: Polyscope Quantities
 ---
 
-The most appealing feature of polyscope is arguably being able to visualize all kind of fields (of scalars or vectors).
+The most appealing feature of polyscope is arguably being able to visualize all kinds of fields (of scalars or vectors).
 
-Of course, during the presentation, one would like to control independently the quantity being visualized and the primitive it belongs to.
+During a presentation, you often want to show a quantity at a different moment than the primitive it belongs to.
 
-One can do it simply in the following way:
+You can do it like this:
+
 ```c++
 
     auto mesh = Mesh::Add("bunny.obj");

@@ -18,18 +18,18 @@ slides:
 
 ### Content items
 
-Every primitive that can be written in a deck documents its own keys, in a
-**Deck format** section on its own page.
+The keys of each primitive are listed on its own page, in a **Deck format** section.
 
-The keys on this page are the ones that belong to the deck itself rather than to
-any one primitive: placement, steps, keyframes, ids and groups, and operations.
+This page covers the keys that work for all of them, for placement, steps, keyframes,
+ids and groups, and operations.
 
 ### Placement
 
-Screen items take one placement key:
+A screen item takes one placement key:
 
 ```yaml
-- load: my_key
+- latex: a label to drag
+  id: my_text             # a name, to refer to this item
   at: my_label            # persistent, drag-editable label
 - formula: x^2
   at: [0.5, 0.4]          # fixed position
@@ -39,25 +39,25 @@ Screen items take one placement key:
   at: BOTTOM_RIGHT        # flush to an edge or a corner
   offset: [0, -0.05]      # shifts any placed item, so items can share a label
 - image: fig.png
-  below: my_key           # below/above/right_of/left_of another item
+  below: my_text          # below/above/right_of/left_of another item
   padding: 0.05
 - formula: p
   follow: fx.center       # follows a moving point instead of a fixed position
   offset: [0.025, -0.03]
 ```
 
-`TOP_LEFT`, `TOP_RIGHT`, `BOTTOM_LEFT`, `BOTTOM_RIGHT`, `LEFT` and `RIGHT` sit
-the item against that edge of the window, `config: margin` away. The item's own
-size is taken into account, so a logo and a caption are both flush with it.
+`TOP_LEFT`, `TOP_RIGHT`, `BOTTOM_LEFT`, `BOTTOM_RIGHT`, `LEFT` and `RIGHT` put
+the item against that edge or corner of the window, at a distance set by `config: margin`.
+The distance is measured from the border of the item, so items of different sizes line up.
 
-When omitted, `load`/`image` items default to a label derived from their key or filename, so everything is drag-editable by default.
+If you give no placement, an `image` item gets a label made from its filename, so you can always drag it.
 
-`follow:` places an item on a moving value: a point of the 3D scene, of the screen, or of a shader's world space, see [tracking](../../placement/tracking#deck-format).
+`follow:` attaches an item to a moving point of the 3D scene, of the screen, or of a shader's world space, see [tracking](../../placement/tracking#deck-format).
 
 ### State
 
-Any screen item also takes the fields the slide *state* carries. They are not
-part of the primitive, they describe this placement of it:
+Any screen item also takes the fields below. They change how the item looks
+on this slide, not the primitive itself:
 
 ```yaml
 - image: fig.png
@@ -69,8 +69,8 @@ part of the primitive, they describe this placement of it:
 ```
 
 ??? note "`zoom` and `scale` are different things"
-    `scale` (on `image`, `gif`, `video`, `latex`) is how big the primitive
-    itself is, its default size. `zoom` scales one placement of it, and animates.
+    `scale` (on `image`, `gif`, `video`, `latex`) is the default size
+    of the primitive. `zoom` changes its size on one slide, and the change is animated.
 
 ### Steps
 
@@ -78,26 +78,28 @@ A `- step` line splits a frame into clicks, like `inNextFrame` in C++. Every ite
 
 ```yaml
 - frame:
-    - load: question
+    - latex: What is a bunny?
+      id: question
+      at: question
     - step
-    - load: answer
+    - latex: A mesh with ears.
       below: question
 ```
 
 ### Keyframes
 
-A `keyframe:` labels the frame it appears in, so C++ [updaters](../../Primitives/Animation) can branch on `t.afterKeyframe("label")` (also `atKeyframe`, `beforeKeyframe`) instead of counting frames: the test follows the label wherever deck edits move it.
+A `keyframe:` labels the frame it appears in, so C++ [updaters](../../Primitives/Animation) can test `t.afterKeyframe("label")` (also `atKeyframe`, `beforeKeyframe`) instead of counting frames. The test still works when you move the label in the deck.
 
 ```yaml
-- load: usual_pipeline
+- image: usual_pipeline.png
 - step
 - keyframe: pipeline_shown
-- load: reconstruct
+- image: reconstruction.png
 ```
 
 ### A template on every frame
 
-`template:`, beside `slides:`, holds the items every frame gets, drawn behind its own. A frame excludes it with `no_template`.
+`template:`, beside `slides:`, lists items added to every frame, behind the frame's own items. Use `no_template` to leave them out of a frame.
 
 ```yaml
 template:
@@ -111,11 +113,11 @@ slides:
     no_template: true
 ```
 
-It is built once and the same primitives are re-used, so a footer stays in place across a slide change instead of cross-fading with itself. It cannot contain a `- step`.
+All frames share the same primitives, so a footer stays still during a slide change instead of fading out and in. A template cannot contain a `- step`.
 
 ### Named groups
 
-Any other top-level list is a group of items (or `params:` and `items:`), expanded wherever its name appears in a frame:
+Any other top-level key defines a group of items. Write its name in a frame to insert its items there. A group is a list of items, or has `params:` and `items:` if it takes arguments:
 
 ```yaml
 axes:
@@ -134,7 +136,7 @@ slides:
       - object: other_curve
 ```
 
-`$name` is replaced by the argument as it is (a number, a list, a text), `${name}` inside a text, and `${id}` is the id of the call. A group can contain `- step`.
+`$name` is replaced by the argument, which can be a number, a list or a text. Inside a longer text, write `${name}`. `${id}` is the id of the call. A group can contain `- step`.
 
 ### Background
 
@@ -147,7 +149,7 @@ slides:
 
 ### Referencing items : ids and groups
 
-Operations refer to items by their key (latex key, image filename stem, object name, `title`), or an explicit `id:`. An `id:` names a primitive like a variable in C++, so two items written the same way without one are two primitives. Any item can also join a tagged group with `group: name`. A group has no position of its own, operations simply map over its members.
+Operations refer to an item by its key (image filename without extension, object name, `title`), or by its `id:` if it has one. An `id:` names a primitive, like a variable in C++. Without an `id:`, two items written the same way are two different primitives. You can also put any item in a group with `group: name`. A group has no position of its own, and an operation on a group applies to each of its items.
 
 ```yaml
 - formula: \mathcal{S}
@@ -158,7 +160,7 @@ Operations refer to items by their key (latex key, image filename stem, object n
 
 ### Operations
 
-After a `- step` (or in a later frame), existing items can be manipulated:
+After a `- step` (or in a later frame), you can change existing items:
 
 ```yaml
 - step
@@ -174,4 +176,4 @@ After a `- step` (or in a later frame), existing items can be manipulated:
 ```
 
 !!! warning "Typos"
-    Unknown keys are reported in the terminal instead of being silently ignored. If an item does not move where you expect, check the indentation: a field must be aligned with the first key after its item's dash.
+    Unknown keys are reported in the terminal. If an item does not move where you expect, check the indentation. A field must be aligned with the first key after its item's dash.

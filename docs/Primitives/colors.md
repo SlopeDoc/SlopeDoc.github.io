@@ -8,7 +8,7 @@ Anywhere Slope asks for a color, you can give it a fixed one:
 show << Background(0.1, 0.1, 0.12);
 ```
 
-or a name, and then it becomes something you can edit live:
+or a name, and then you can edit the color live:
 
 ```cpp
 show << Background("bg");
@@ -17,7 +17,7 @@ box->color = Color("shape/clay");
 
 A named color is a [tunable parameter](../../live/params) like any other. It appears in the Tuner (```A```).
 
-Because it is one namespace, a color can also be read from a [snippet](../../live/snippets) by its name, or bound to a shader uniform. You can define a snippet to override a color:
+You can also read a named color in a [snippet](../../live/snippets), or use it as a shader uniform. A snippet with the name of a color replaces that color:
 
 ```lua title="snippets.lua"
 --- shape/clay
@@ -27,7 +27,7 @@ return vec4(h, 0.3, 1 - h, 1)
 
 ## Background
 
-The background is an important part of a slide. If you set it on a slide, every slide after it keeps it, until another one changes it.
+When you set the background on a slide, the next slides keep it until you change it again.
 
 ```cpp
 show << Background("bg");        // a named color, tuned live

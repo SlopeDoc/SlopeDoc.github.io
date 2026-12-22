@@ -8,13 +8,13 @@ Slope can time your rehearsal so you can check the length of your talk. This is 
 ./project_exe --project_path /home/.../slope_project --rehearse
 ```
 
-Without it there is no timing overhead, and nothing is read from or written to disk.
+Without this flag, nothing is timed, and no timing file is read or written.
 
-Time is accumulated **per section**, where a section is a run of consecutive slides that share the same title. Open the slide menu with ``Tab`` to see the time spent in each section together with the running total.
+Time is counted **per section**. A section is a series of consecutive slides with the same title. Press ``Tab`` to open the slide menu and see the time spent in each section, and the total.
 
-Press ``R`` at any time to reset all timings, and ``Space`` to pause/resume the timer, so a break is not counted in the section you stopped on.
+Press ``R`` at any time to reset all timings, and ``Space`` to pause/resume the timer, for instance when you take a break.
 
-Once a run has been saved, its total and per-section timings are shown live in the ``Tab`` menu next to the current run, along with the delta between the two, so you can see whether you're running ahead of or behind your reference.
+Once you have saved a run, the ``Tab`` menu shows its timings next to those of the current run, with the difference between the two. You can see at any time if you are ahead or behind.
 
 !!! note
-    Timings are only written to ``views/timings.json`` when you quit through the confirmation popup and pick "Save and quit". Closing without saving (or discarding) never overwrites the previous run's reference numbers.
+    Timings are only written to ``views/timings.json`` when you quit through the confirmation popup and pick "Save and quit". If you quit in any other way, the timings of the previous run are kept.

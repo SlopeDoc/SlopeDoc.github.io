@@ -4,7 +4,8 @@ title: Boxes
 
 ### Fixed Box
 
-### Englobing Box
+### Enclosing Box
+
 ## Deck format
 
 A `box:` holds items rather than taking a position, it draws a rectangle around

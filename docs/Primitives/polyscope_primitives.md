@@ -9,7 +9,7 @@ title: Basics
 
 Polyscope primitives live in a common 3D referential.
 
-You can edit all the properties of the polyscope object this way:
+You can change all the properties of the polyscope object like this:
 
 ``` c++
 
@@ -37,5 +37,5 @@ Every scene item (`mesh`, `cloud`, `curve`, `surface`, `point` and `object`) tak
     angle: 45               # in degrees
 ```
 
-Each field can also be the name of a parameter or a snippet variable, read every frame, so the object can be tuned or animated from the deck. With `at: <label>`, the transform is applied inside that label, which the gizmo still moves.
+Each field can also be the name of a parameter or a snippet variable, read every frame, so you can tune or animate the object from the deck. With `at: <label>`, `transform:` is added to the transform of the label, which you can still move with the gizmo.
 

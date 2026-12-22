@@ -4,13 +4,14 @@ title: Advanced shader usage
 
 This page describes the more advanced features that could be used to implement your more advanced GPU programs for live-demos.
 
-Passes run in the order they are streamed into the slide, `show << producer << consumer`,
-and each primitive's `updater` runs right after that primitive has drawn.
+A program can use several shaders, called passes. They run in the order you add them to the
+slide, `show << producer << consumer`, and the `updater` of each one runs right after it has
+drawn.
 
 ## Render target
 
-The offscreen target every pass draws into. Independent of the size the primitive is shown
-at on the slide.
+Each pass draws into its own image, the render target. Its resolution does not depend on the
+size of the shader on the slide.
 
 | Signature | Effect |
 | --- | --- |
@@ -18,23 +19,22 @@ at on the slide.
 | `static ShaderPtr Add(const std::string& src, int w = 0, int h = 0)` | same, from a source string |
 | `void setResolution(int w, int h)` | render resolution in pixels, what `iResolution` reports |
 | `int bufferWidth() const` / `int bufferHeight() const` | that resolution |
-| `void setFloatBuffer(bool on = true)` | RGBA32F attachments instead of 8-bit |
-| `void setFilter(Filter f)` | how this shader's own target is sampled |
+| `void setFloatBuffer(bool on = true)` | store 32-bit floats (RGBA32F) instead of 8-bit values |
+| `void setFilter(Filter f)` | how other passes sample this target |
 | `void setWrap(Wrap w)` | `Wrap::Clamp` (default) or `Wrap::Repeat` |
-| `void setHidden(bool on = true)` | keep rendering every frame, never blit onto the slide |
+| `void setHidden(bool on = true)` | render every frame, but never show the result on the slide |
 
 ```c++
 enum class Shader::Filter { Nearest, Linear };
 enum class Shader::Wrap   { Clamp, Repeat };
 ```
 
-A hidden pass still has to be streamed into the slide to run: `setHidden` suppresses the
-blit, not the render. State that is integrated rather than looked at wants
-`setFloatBuffer()` and `Filter::Nearest`.
+A hidden pass only runs if you add it to the slide. If a pass stores data for a simulation
+rather than an image, use `setFloatBuffer()` and `Filter::Nearest`.
 
 ## Array uniforms
 
-A uniform declared with a length in the shader is fed from a vector:
+A uniform array in the shader takes its values from a vector:
 
 ```glsl
 uniform float energies[64];
@@ -46,15 +46,15 @@ uniform int   energies_count;   // optional, how many were written
 | `void set(const std::string& name, const std::vector<float>& v)` | upload once, also `vec2` and `vec` vectors |
 | `void bindArray(const std::string& name, std::function<std::vector<float>()> f)` | re-read every frame, like `bind` |
 
-The upload is clamped to the declared length, and `<name>_count` gets how many elements were
-written. Uniform storage is a few thousand floats for the whole shader, so this is for a few
-hundred values at most: a grid wants a texture, and bigger data a buffer.
+Extra values beyond the declared length are ignored, and `<name>_count` is the number of
+values written. A shader can only hold a few thousand floats as uniforms, so use arrays for a
+few hundred values at most. For a grid, use a texture. For more data, use a buffer.
 
 
 
 ## Textures
 
-A pass samples its inputs through named samplers. Declare one in the shader and hand it a
+A pass reads images through named samplers. Declare a sampler in the shader, then set its
 source from C++:
 
 ```glsl
@@ -66,8 +66,8 @@ uniform vec2      noise_size;   // optional, its size in pixels
 fx->setTexture("noise", "noise.png");
 ```
 
-The name is the link, exactly like any other uniform, and every texture reports its size as
-`<name>_size` if the shader declares it.
+The two are linked by their name, like any other uniform. If the shader declares
+`<name>_size`, it receives the size of the texture.
 
 | Signature | Source bound to `name` |
 | --- | --- |
@@ -80,37 +80,36 @@ The name is the link, exactly like any other uniform, and every texture reports 
 | `void clearTextures()` | the same for all of them |
 | `void retainTextures(const std::vector<std::string>& names)` | drop every file-backed texture whose name is not listed |
 
-`comps` is components per texel, 1 to 4 (R, RG, RGB, RGBA), so the array overloads read
-`w * h * comps` floats in row-major order. Calling one again with the same size and
-component count updates the texture in place instead of recreating it, which is what makes
-a per-frame upload cheap.
+`comps` is the number of components per texel, 1 to 4 (R, RG, RGB, RGBA). The array versions
+read `w * h * comps` floats, row by row. If you call them again with the same size and number
+of components, the texture is updated in place, so sending new data every frame is fast.
 
-`setTextureSelf` allocates a second target and alternates between the two, so the shader
-samples what it wrote last frame while writing the current one.
+`setTextureSelf` creates a second target and switches between the two, so the shader can read
+the previous frame while it writes the current one.
 
-How many textures one pass can bind at once is the driver's texture unit count, at least 16
-and in practice 32, less one kept aside for the scene depth buffer.
+The number of textures per pass depends on your graphics driver. It is at least 16, and usually 32.
+One of them is reserved for the depth buffer of the scene.
 
 
 
 ### ShaderToy channels
 
-`iChannel0..3` are four reserved texture names, declared for you by the prelude:
+`iChannel0..3` are four reserved texture names, already declared for you:
 
 ```glsl
 uniform sampler2D iChannel0;             // .. iChannel3
 uniform vec3      iChannelResolution[4]; // (w, h, 1) per channel
 ```
 
-`setChannel`, `setChannelSelf`, `setData` and `clearChannel` are the calls above under those
-reserved names, so a shader written for ShaderToy runs here unchanged. That is all the
-compatibility amounts to: a channel does nothing a named texture cannot, and a name saves
-you from remembering what was in slot 2.
+`setChannel`, `setChannelSelf`, `setData` and `clearChannel` do the same as the functions
+above, for these reserved names, so a shader written for ShaderToy runs here unchanged. For
+your own shaders, prefer named textures. They do the same thing, and you don't have to
+remember what was in channel 2.
 
 ## Multiple render targets
 
-`fragColor` is location 0 and is already declared. Extra outputs are declared explicitly,
-up to four in total, and location 0 must not be redeclared:
+A shader can write up to four outputs. `fragColor` is output 0 and is already declared, so do
+not declare it again. Declare the others yourself:
 
 ```glsl
 layout(location = 1) out vec4 oPosition;
@@ -118,16 +117,16 @@ layout(location = 1) out vec4 oPosition;
 
 | Signature | Effect |
 | --- | --- |
-| `void setTargets(int n)` | number of colour attachments, 1 to 4 |
+| `void setTargets(int n)` | number of outputs, 1 to 4 |
 | `int targets() const` | that number |
 
-The slide always shows attachment 0. The others are reached through
-`setTexture(name, src, attachment)` downstream, or `readback(out, attachment)` from the CPU.
+The slide always shows output 0. To read the others, use `setTexture(name, src, attachment)`
+in a later pass, or `readback(out, attachment)` from the CPU.
 
 ## Storage buffers
 
-Buffers the shader reads *and writes*, and the only way a fragment shader writes anywhere
-other than its own pixel:
+The shader can read *and write* these buffers. They are the only way for a fragment shader to
+write anywhere other than its own pixel:
 
 ```glsl
 layout(std430, binding = 0) buffer Density { uint density[]; };
@@ -137,48 +136,49 @@ layout(std430, binding = 0) buffer Density { uint density[]; };
 | --- | --- |
 | `void setBuffer(int binding, const void* data, std::size_t bytes)` | upload, creating the buffer if needed |
 | `template<class T> void setBuffer(int binding, const std::vector<T>& v)` | same, `v.size() * sizeof(T)` bytes |
-| `void allocBuffer(int binding, std::size_t bytes)` | reserve a zeroed buffer, uploading nothing |
+| `void allocBuffer(int binding, std::size_t bytes)` | create a buffer filled with zeros |
 | `bool readBuffer(int binding, void* dst, std::size_t bytes) const` | read back, or `false` if there is no buffer at that binding |
 | `template<class T> bool readBuffer(int binding, std::vector<T>& v) const` | same, into a vector you have already sized |
-| `void clearBufferData(int binding, unsigned int value = 0)` | refill the whole buffer with `value`, GPU-side (GL 4.3; a no-op below that) |
-| `void shareBuffer(int binding, const ShaderPtr& src, int src_binding)` | bind another pass's buffer here as well |
-| `void clearBuffer(int binding)` | drop this binding, the allocation is freed with its last holder |
+| `void clearBufferData(int binding, unsigned int value = 0)` | fill the whole buffer with `value`, on the GPU (needs GL 4.3, does nothing on older versions) |
+| `void shareBuffer(int binding, const ShaderPtr& src, int src_binding)` | use the buffer of another pass |
+| `void clearBuffer(int binding)` | stop using this buffer. Its memory is freed when no pass uses it |
 
-Re-uploading the same byte count reuses the allocation, so a `setBuffer` per frame is a
-copy and not a reallocation. A memory barrier is issued after every draw, so writes are
-visible to a later pass in the same frame and to `readBuffer`.
+If the size does not change, `setBuffer` reuses the same memory, so you can call it every
+frame. What a pass writes is visible to the later passes of the same frame, and to
+`readBuffer` (slope issues a memory barrier after every draw).
 
-`shareBuffer` gives two passes one allocation with no copy: the producer must be streamed
-first, and the source must already hold a buffer at `src_binding`. A binding shared into a
-pass is bound and readable from C++ even if that pass's GLSL never declares it.
+With `shareBuffer`, two passes use the same buffer, with no copy. Add the pass that writes it
+to the slide first, and create its buffer at `src_binding` before you share it. You can then
+read the buffer in C++ from either pass, even if the shader does not declare it.
 
 Core GLSL has `atomicAdd`, `atomicMin`, `atomicMax`, `atomicExchange` and
-`atomicCompSwap` on `uint` and `int`, but nothing on `float`, so accumulating a real
-quantity means scaling it into fixed point and dividing when reading it back. Size the scale so
-that contributors × largest contribution × scale stays well under 2³²: an overflow is
-silent.
+`atomicCompSwap` on `uint` and `int`, but nothing on `float`. To add up real
+numbers, multiply them by a fixed scale, store them as integers, and divide by the scale when
+you read them. Choose the scale so that (number of values added) × (largest value) × scale
+stays well under 2³², because there is no error if it overflows.
 
 ## Readback
 
 | Signature | Returns |
 | --- | --- |
-| `bool readback(std::vector<float>& out, int attachment = 0) const` | the whole attachment, 4 floats per texel, row-major, bottom-up. `false` if nothing has been rendered yet |
-| `RGBA readbackMean(int attachment = 0) const` | the mean over the attachment |
+| `bool readback(std::vector<float>& out, int attachment = 0) const` | the whole output, 4 floats per texel, row by row from the bottom. `false` if nothing has been rendered yet |
+| `RGBA readbackMean(int attachment = 0) const` | the mean of the output |
 | `RGBA readbackPixel(int x, int y, int attachment = 0) const` | one texel |
 
-An 8-bit target comes back normalised to 0..1, a float target exact. All three are
-synchronous: the call returns only once the GPU has finished, and that stall, not the byte
-count, is what a per-frame readback costs. Reducing on the GPU and reading a few
-bytes out of a buffer is the cheap alternative, which is what the example below does.
+Values from an 8-bit target are between 0 and 1, values from a float target are exact. These
+three functions wait until the GPU has finished. If you call them every frame, this wait costs
+more than the copy of the data. It is cheaper to compute the result on the GPU and read only a
+few bytes from a buffer, as in the example below.
 
-An `updater` runs after its pass has drawn, so a readback there sees the frame that was
+An `updater` runs after its pass has drawn, so if you read there, you get the frame that was
 just rendered.
 
 ## Full example
 
-Everything above in one program: a 65536-particle simulation living in a float texture,
-scattering itself into a shared density grid with atomics, coloured by a second pass, with
-the peak density reduced on the GPU and read back as four bytes to normalise the display.
+This program uses everything above. It simulates 65536 particles, stored in a float texture.
+The first pass moves the particles and counts them in a density grid, with atomic operations.
+The second pass draws the grid in color. The GPU also computes the largest density, and the
+CPU reads it back (only four bytes) to scale the colors.
 
 === "main.cpp"
 
@@ -307,8 +307,12 @@ the peak density reduced on the GPU and read back as four bytes to normalise the
     }
     ```
 
-Reading the frame order once makes the rest fall out. Per frame: `sim` draws (scatters into
-the grid, writes the new state), `view` draws (reads the grid), `view`'s updater runs
-(reads the peak, zeroes both buffers for the next frame). Zeroing from `view` rather than
-from `sim` is deliberate: `sim`'s updater would run before `view` had drawn, and would
-hand it an empty grid.
+Each frame runs in this order:
+
+1. `sim` draws. It fills the grid and writes the new state of the particles.
+2. `view` draws. It reads the grid.
+3. The updater of `view` runs. It reads the largest density, then sets both buffers to zero for
+   the next frame.
+
+The buffers have to be reset in the updater of `view`, not of `sim`. The updater of `sim` runs
+before `view` draws, so `view` would get an empty grid.

@@ -1,8 +1,8 @@
 The way animations can be programmatically conceived is through updaters.
 
-All primitives have an updater object that is called at each frame such that each primitive can be time-dependent. It takes a `TimeObject`, which carries the clocks, the current slide and the keyframe queries described below.
+Every primitive has an updater, a function called at each frame that can change the primitive over time. It receives a `TimeObject`, which gives the time, the current slide and the keyframes described below.
 
-An updater is C++, so editing one costs a rebuild. The constants it reads belong in a [parameter](../../live/params), and often the motion itself belongs in a [snippet](../../live/snippets). Both are re-read on save and expose the same queries.
+An updater is written in C++, so you have to rebuild after each edit. To avoid this, put its constants in [parameters](../../live/params), and often the motion itself in a [snippet](../../live/snippets). Both are reloaded when you save.
 
 ```cpp
 auto pc = PointCloud::Add(positions);
@@ -19,9 +19,9 @@ pc->updater = [pc] (TimeObject t) {
 };
 ```
 
-Inserting a slide shifts every branch written this way. Two alternatives avoid frame numbers.
+If you insert a slide, all these frame numbers become wrong. To avoid them, you can replace the updater or use keyframes.
 
-An updater can be replaced starting at another frame, so each behavior is written where it begins rather than selected by a number:
+You can replace the updater from a given slide on, so that you write each behavior where it starts:
 
 ```cpp
 auto pc = PointCloud::Add(positions);
@@ -37,7 +37,7 @@ show << pc->setUpdater([pc] (TimeObject time){
 
 
 !!! note "```TimeObject```"
-    The TimeObject given in parameter of the updater contains all relevant time information for each primitive:
+    The TimeObject given to the updater contains:
 
     - ```from_begin``` (s) : time from start of the program
     - ```from_action``` (s) : time from last slide change
@@ -47,11 +47,11 @@ show << pc->setUpdater([pc] (TimeObject time){
     - ```transition_parameter``` : 0 to 1 across *this primitive's* own intro or outro
     - ```slide_progress``` : 0 to 1 across the whole slide change, the same for every primitive
 
-    The same fields reach [shaders as uniforms](../Shader/basics#following-the-talk) and [snippets](../../live/snippets#built-ins) under the same names.
+    [Shaders](../Shader/basics#following-the-talk) (as uniforms) and [snippets](../../live/snippets#built-ins) can read these fields too, under the same names.
 
 ## Keyframes
 
-Branching on frame numbers breaks as soon as slides are inserted or reordered. Label the relevant frame while composing the show and test it by name:
+Code that tests frame numbers breaks when you insert or reorder slides. Instead, name the frame while composing the show, and test that name:
 
 ```cpp
 show << Keyframe("noise_on");
@@ -69,36 +69,36 @@ pc->updater = [pc] (TimeObject t) {
 - ```t.atKeyframe("label")``` : true exactly on the labeled frame
 - ```t.beforeKeyframe("label")``` : true strictly before it
 
-An unknown label warns once in the terminal and answers false. In a [deck format](../../deck/deck_format), the same mark is written `- keyframe: label`.
+For an unknown label, they return false and print one warning in the terminal. In a [deck](../../deck/deck_format), write `- keyframe: label`.
 
 ### Counting from a keyframe
 
-A boolean switches but cannot ease. Two queries measure the distance from a keyframe:
+The tests above are only true or false, so they cannot make a smooth change. Two functions measure how far you are from a keyframe:
 
 ```cpp
 int stage = std::clamp(t.slidesSinceKeyframe("build"), 0, 3);   // in slides
 scalar a  = smoothstep(t.secondsSinceKeyframe("wobble") / 0.8); // in seconds
 ```
 
-- ```t.slidesSinceKeyframe("label")``` : negative before the keyframe, 0 on it. An unreached label answers a large negative value, so the usual `>= n` tests stay false like `afterKeyframe`.
-- ```t.secondsSinceKeyframe("label")``` : seconds since that keyframe was **reached**, the clock an ease wants. `from_action` restarts on every slide change, even an unrelated one, so an ease built on it restarts too. Never negative, and 0 before the keyframe, so an ease needs no guard.
+- ```t.slidesSinceKeyframe("label")``` : negative before the keyframe, 0 on it. For an unknown label, it returns a large negative value, so tests like `>= n` are false.
+- ```t.secondsSinceKeyframe("label")``` : seconds since that keyframe was **reached**, and 0 before. Use it for smooth changes rather than `from_action`, which restarts at every slide change and would restart your animation too.
 
 ### Blending states helper
 
-```duringKeyframe``` is a weight: 0, rising to 1 across the transition **into** its keyframe, 1 while it holds, and falling back to 0 across the transition **out** of it. The ramps are the slide transition itself, so the weights of neighbouring keyframes always sum to 1 and a value can be written as a plain blend of its states:
+```duringKeyframe``` is a weight between 0 and 1. It goes from 0 to 1 during the transition **into** its keyframe, stays at 1 on it, and goes back to 0 during the transition **out** of it. The weights of two neighbouring keyframes always add up to 1, so you can mix two states like this:
 
 ```cpp
 pos = rest * t.duringKeyframe("a") + moved * t.duringKeyframe("b");
 ```
 
-One name is a single slide. `t.duringKeyframe("from", "to")` opens the window at `from` and closes it at `to`. Unknown names weigh 0, so if each state is an *offset* from a resting value, the resting state needs no weight of its own.
+With one name, the weight is 1 on a single slide. With `t.duringKeyframe("from", "to")`, it is 1 from `from` to `to`. The weight of an unknown name is 0. If you write each state as an *offset* from a resting value, you don't need a weight for the resting state.
 
-`sinceKeyframe` rises exactly like `duringKeyframe`, but never comes back down, for a value that should stay where its keyframe put it:
+`sinceKeyframe` goes up in the same way but never comes back down. Use it for a value that should keep its new state after the keyframe:
 
 ```cpp
 alpha = t.sinceKeyframe("reveal");
 ```
 
-Both take a last argument `sequential`, which makes a window close before the next one opens instead of overlapping it, so two states are never seen mixed.
+Both take a last argument `sequential`. With it, one weight goes back to 0 before the next one starts to rise, so two states are never mixed.
 
-A snippet spells them the same way, `t.duringKeyframe("a")`, and a shader calls them without `t.`, `duringKeyframe("a")`.
+In a snippet, you also write `t.duringKeyframe("a")`. In a shader, leave out the `t.` and write `duringKeyframe("a")`.

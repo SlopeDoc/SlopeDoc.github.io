@@ -6,7 +6,7 @@ Slope can open a **second window** acting as a teleprompter that shows your note
 
 ### Writing a script
 
-Notes live in a plain text file split into tagged blocks. A line of the form ``[tag]`` starts a block, and every following line until the next tag is the note for that tag:
+Write your notes in a plain text file. A line like ``[tag]`` starts a note, which goes on until the next tag:
 
 ```title="notes.txt"
 [intro]
@@ -19,7 +19,7 @@ Insist on the convergence plot.
 
 ### Linking notes to slides
 
-Register the file once, then wrap the slides that share a note between a tag and ``ClosePromptTag``:
+Give the file to the show once, then put the slides that share a note between a tag and ``ClosePromptTag``:
 
 ```c++
     show.setScriptFile("notes.txt"); // path relative to the project folder
@@ -31,4 +31,4 @@ Register the file once, then wrap the slides that share a note between a tag and
     show << newFrame; /* ... */
 ```
 
-As you move through the slideshow, the prompter window automatically displays the note attached to the current slide's tag.
+The notes window always shows the note of the current slide.

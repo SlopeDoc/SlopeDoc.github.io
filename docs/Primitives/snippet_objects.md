@@ -6,7 +6,7 @@ If you want to create parameterized primitives from functions, you can and shoul
 
 ## Surfaces
 
-Surfaces can be created from, possibly time-dependent, parameterizations, taking a `vec2` and returning a `vec3`:
+A surface is a function that takes a `vec2` and returns a `vec3`. It can change over time:
 
 ```lua title="snippets.lua"
 --- wave
@@ -24,14 +24,14 @@ end
   at: wave_transform    # a persistent transform, as for a mesh
 ```
 
-Editing the domain or the resolution reconfigures the object in place, so you can tune the grid while the show runs.
+If you edit the domain or the resolution, the surface is updated in place, so you can tune the grid while the show runs.
 
 ??? note "```SnippetSurface::Add(const std::string& fn,int resolution = 64)```, also taking a ```Spec```"
-    The ```Spec``` carries the same fields as the deck format: ```fn```, ```u```, ```v```, ```res_u```, ```res_v```, ```closed_u```, ```closed_v``` and ```smooth```.
+    The ```Spec``` has the same fields as the deck format: ```fn```, ```u```, ```v```, ```res_u```, ```res_v```, ```closed_u```, ```closed_v``` and ```smooth```.
 
 ## Curves
 
-A curve is the same over a segment, from one number to a `vec3`:
+A curve works in the same way, but its function takes one number and returns a `vec3`:
 
 ```lua title="snippets.lua"
 --- helix
@@ -52,7 +52,7 @@ end
 
 ## Points
 
-A single point follows a snippet variable, or a given world coordinate:
+A point follows a snippet variable, or stays at a position in the scene:
 
 ```yaml
 - point: apex           # follows the variable "apex"

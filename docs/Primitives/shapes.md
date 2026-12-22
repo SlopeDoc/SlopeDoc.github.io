@@ -15,33 +15,33 @@ show << circle->at("circle_label");
 ### Builders
 
 !!! note "```Shape2D::Line(a, b)``` / ```Bezier(a, control, b)``` / ```Circle(center, radius)``` / ```Rect(center, size)```"
-!!! note "```Shape2D::Add(std::vector<vec2> points, bool closed)```: arbitrary polyline"
+!!! note "```Shape2D::Add(std::vector<vec2> points, bool closed)```: any polyline"
 
-Geometry is given in relative $[0,1]^2$ coordinates, then recentered around the anchor: shapes are placed, dragged and transitioned like any other screen primitive.
+Give the coordinates of a shape in $[0,1]^2$, relative to the screen size. The shape is then centered on the position you place it at. You can place, drag and animate it like any other screen primitive.
 
-Every shape carries a ```ShapeStyle```: `color`, `fill_color`, `thickness` (pixels at 1080p, scaled with the window) and `filled`.
+Every shape has a ```ShapeStyle```: `color`, `fill_color`, `thickness` (pixels at 1080p, scaled with the window) and `filled`.
 
 ### Arrows
 
-```Arrow2D``` is a connector: its endpoints are resolved **every frame**, so arrows follow drag edits and moving targets.
+```Arrow2D``` connects two things. Its endpoints are updated **every frame**, so the arrow follows its targets when they move or when you drag them.
 
 ```c++
 show << Arrow2D::Add(Arrow2D::Attach(formula),        // a screen primitive
                      Arrow2D::AttachLabel("target")); // a persistent label
 ```
 
-An endpoint is a fixed position, a label, or a screen primitive, in which case the arrow attaches at the boundary of its bounding box, keeping a small `margin`. Each endpoint also takes an `offset`, applied after attachment, to adjust where the arrow starts and ends.
+An endpoint is a fixed position, a label, or a screen primitive. For a screen primitive, the arrow stops at the border of its bounding box, with a small `margin`. Each endpoint also has an `offset`, to adjust where the arrow starts and ends.
 
 | Field | Effect |
 | --- | --- |
-| `bend` | curvature: control-point offset, as a fraction of the endpoint distance |
+| `bend` | how much the arrow curves, as a fraction of its length |
 | `head` | arrowhead size, relative units |
 | `margin` | gap kept between an endpoint and its target |
 | `from.offset` / `to.offset` | shift of the attach points |
 
-### Englobing boxes
+### Enclosing boxes
 
-```Box2D``` is a rectangle englobing other screen primitives: the union of their bounding boxes (plus `padding`) is recomputed every frame, so the box follows drag edits and hot-reloaded content.
+```Box2D``` draws a rectangle around other screen primitives, with some `padding`. It is updated every frame, so the box still fits when you drag its contents or when they are hot-reloaded.
 
 ```c++
 auto box = Box2D::Add(theorem, formula);
@@ -50,7 +50,7 @@ box->style.filled = true;   // filled with the background color by default,
 show << box;
 ```
 
-Like any primitive, the box is drawn at its insertion rank in the slide: add it *before* its targets to frame them, *after* to cover them.
+Like any primitive, the box is drawn in the order you add it to the slide. Add it *before* its targets to draw it behind them, *after* to cover them.
 
 In a deck, arrows and boxes are the `arrow:` and `box:` items, [below](#deck-format).
 
@@ -98,11 +98,11 @@ In a deck, arrows and boxes are the `arrow:` and `box:` items, [below](#deck-for
     from_offset: [0, 0.02]  # shift the attach points
 ```
 
-Endpoints follow their target every frame, so an arrow between two items stays
-attached while they move.
+The endpoints follow their targets, so an arrow between two items stays attached
+when they move.
 
-A `box:` holds items rather than taking a position, it draws a rectangle around
-them and follows them as they move:
+A `box:` has no position of its own. It contains items, draws a rectangle around
+them, and follows them as they move:
 
 ```yaml
 - box:

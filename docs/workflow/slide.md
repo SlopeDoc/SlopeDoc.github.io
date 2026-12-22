@@ -4,13 +4,11 @@ title: Slide management
 
 You can create slides in full C++.
 
-The way the user adds elements to the slides is with streams ```<<```
-
-The core object is the ```Slideshow``` object that must be unique for each presentation.
+A presentation has exactly one ```Slideshow``` object. You add elements to its slides with ```<<```.
 
 ### Adding elements
 
-Adding elements to the current slide is simply:
+To add an element to the current slide:
 ``` c++
     Slideshow show;
     show << Mesh::Add("bunny.obj");
@@ -18,14 +16,14 @@ Adding elements to the current slide is simply:
 
 ### Sequencing
 
-If you want elements to appear not all at the same time, you must use ```inNextFrame```:
+To make elements appear one after the other, use ```inNextFrame```:
 
 ``` c++
     show << Mesh::Add("bunny.obj");
     show << inNextFrame << Latex::Add("A bunny")->at("bunny"); // will appear in the next slide
 ```
 
-If you want to remove an object in the next slide, you can use ```>>```:
+To remove an object in the next slide, use ```>>```:
 ``` c++
     auto bunny = Mesh::Add("bunny.obj");
     show << Title("The bunny disappears!")->at(TOP) << bunny;
@@ -35,7 +33,7 @@ If you want to remove an object in the next slide, you can use ```>>```:
 
 ### New slide
 
-To switch to the next slide, you must use ```newFrame```:
+To start a new, empty slide, use ```newFrame```:
 
 ``` c++
     show << Title("My first slide")->at(CENTER);  

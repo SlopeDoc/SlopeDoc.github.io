@@ -37,11 +37,11 @@ Slope is designed to be easily integrated on top of any cmake project in order t
 ### Dependencies
 
 - the same as [Polyscope](https://polyscope.run/about/dependencies/)
-- Imagick (```convert``` command) : Make sure that the convert command is allowed to convert pdf to png, see [here](https://stackoverflow.com/a/53180170).
+- Imagick (```convert``` command) : Make sure that it is allowed to convert pdf to png, see [here](https://stackoverflow.com/a/53180170).
 - ```pdflatex```
 - ```ffmpeg``` and ```ffprobe```, optional, only for the [Video and Webcam](../Primitives/video) primitives.
 
-[Paths](../options) to Imagick, pdflatex and ffmpeg are found by cmake.
+cmake finds the [paths](../options) to Imagick, pdflatex and ffmpeg.
 
 On a Debian or Ubuntu machine, ```ffmpeg``` provides both tools and
 ```imagemagick``` provides ```convert```:
@@ -56,12 +56,12 @@ sudo apt-get install -y build-essential cmake git xorg-dev libglu1-mesa-dev libg
 ### Code syntax highlighting
 
 [Code](../Primitives/code) is highlighted by tree-sitter, which cmake fetches like
-the other dependencies. It produces one grammar per language, compiled once (takes roughly 1 minute)
+the other dependencies. Each language has its own grammar, compiled only once (this takes roughly 1 minute).
 
-**python, glsl, cpp and yaml** are built by default. `SLOPE_LANGUAGES` trims that list, down
-to nothing (code is then drawn as plain text), and `SLOPE_EXTRA_LANGUAGES` adds any
-grammar repository carrying a `src/parser.c` and a `queries/highlights.scm`, as
-`name|repo|tag|extensions`:
+**python, glsl, cpp and yaml** are built by default. Use `SLOPE_LANGUAGES` to build
+fewer of them. If the list is empty, code is drawn as plain text. Use `SLOPE_EXTRA_LANGUAGES`
+to add any grammar repository that has a `src/parser.c` and a `queries/highlights.scm`,
+written as `name|repo|tag|extensions`:
 
 ```cmake
 set(SLOPE_LANGUAGES python glsl CACHE STRING "")
@@ -70,7 +70,7 @@ set(SLOPE_EXTRA_LANGUAGES "rust|tree-sitter/tree-sitter-rust|v0.23.2|rs" CACHE S
 
 Both are cache variables. Set them before the first configure, or pass
 `cmake -DSLOPE_LANGUAGES="python;glsl" .` to a build directory that already exists. The
-highlight queries are installed alongside the library, under `share/slope/queries`.
+highlight queries are installed with the library, under `share/slope/queries`.
 
 ### Build and run !
 

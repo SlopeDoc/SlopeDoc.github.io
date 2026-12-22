@@ -5,9 +5,9 @@ title: Basics
 <video src="../../../static/shader1.mp4" muted autoplay loop controls width="100%" >
 </video>
 
-You need to express something that would require control over litteraly every pixel of the screen? Do it with a shader!
+You need to express something that would require control over literally every pixel of the screen? Do it with a shader!
 
-Slope offers ShaderToy style shaders, and basics of GPU compute, that are all hot-reloaded!
+Slope has ShaderToy-style shaders and basic GPU computing, all hot-reloaded!
 
 === "C++"
 
@@ -26,7 +26,7 @@ Slope offers ShaderToy style shaders, and basics of GPU compute, that are all ho
     ```
 
 === "Deck format"
-    Only pure fragment shaders can be created in decks.
+    In a deck, you can only create simple fragment shaders.
 
     ```yaml title="deck.yaml"
     slides:
@@ -49,7 +49,7 @@ void main() {
 
 ## Writing the shader itself
 
-A plain `.frag` file with no `#version` line gets a prelude prepended, declaring the render target, the input state and an output. If you specify your own `#version` then nothing is added in your shaders (no uniforms neither).
+If your `.frag` file has no `#version` line, slope adds the declarations below at the top. If you write your own `#version`, slope adds nothing, not even the uniforms.
 
 | Uniform | Type | Meaning |
 | --- | --- | --- |
@@ -63,13 +63,13 @@ A plain `.frag` file with no `#version` line gets a prelude prepended, declaring
 | `iMouseNorm` | vec2 | cursor in 0..1 across the rect, y up |
 | `iHovered` | float | 1.0 while the cursor is over the rect |
 | `iDate` | vec4 | year, month(1-12), day, seconds since midnight |
-| `fragColor` | out vec4 | write your result here |
+| `fragColor` | out vec4 | the color of the pixel, write your result here |
 
 An even smaller one, if all you want is to see the built-ins move:
 
 ## Following the talk
 
-Like all primitives, shaders also have updaters that get TimeObjects! Even better, the content of a TimeObject is passed to the shaders as uniforms. So you can build shaders that smoothly adapt to your talk!
+Like all primitives, shaders have updaters that receive a TimeObject! Even better, its content is also given to the shader as uniforms, so your shaders can follow your talk smoothly!
 
 | Uniform | Meaning |
 | --- | --- |
@@ -82,17 +82,17 @@ Like all primitives, shaders also have updaters that get TimeObjects! Even bette
 | `transition_parameter` | 0 → 1 across the intro/outro |
 | `slide_progress` | 0 → 1 across the whole slide change, the same for every primitive |
 
-A keyframe branch or an ease is written in a [snippet](../../../live/snippets) and read as a uniform, see [uniforms by name](#a-uniform-fed-by-a-value-that-already-exists).
+To react to a keyframe or to make a smooth change, compute a value in a [snippet](../../../live/snippets) and read it as a uniform, see [uniforms by name](#a-uniform-fed-by-a-value-that-already-exists).
 
 ## How to declare your own Uniforms
 
-Declare `uniform float radius;` in the shader, then from C++ push a fixed value:
+Declare `uniform float radius;` in the shader, then set a fixed value from C++:
 
 ```c++
 fx->set("radius", 0.3f);
 ```
 
-or bind it to something live, re-read every frame:
+or bind it to a function, called every frame:
 
 ```c++
 fx->bind("radius", [&]{ return slider_value; });
@@ -100,17 +100,17 @@ fx->bind("radius", [&]{ return slider_value; });
 
 `set`/`bind` accept `float`, `int`, `vec2`, `vec` (vec3) and `RGBA` (vec4).
 
-`bind` also takes a **name on its own**, feeding the uniform from the [parameter or snippet variable](../../../live/snippets) of that name, with no lambda and no C++ owner:
+You can also give `bind` **only a name**. The uniform then takes the value of the [parameter or snippet variable](../../../live/snippets) with that name:
 
 ```c++
 fx->bind("reveal");                          // uniform <- the value called "reveal"
 fx->bind({"show_field", "show_basin"});      // several at once
 ```
 
-The width follows the value, 1 to 4 components, so one call serves a `float` and a `vec3`. Same mechanism as a name in a deck, below.
+This works for values with 1 to 4 components, from `float` to `vec4`. A name in a deck, described below, works in the same way.
 
 !!! tip "Unknown names never throw"
-    A uniform the shader doesn't currently declare is silently ignored rather than thrown, so you can declare exactly what you want while editing the shader live, adding and removing uniforms.
+    If the shader does not declare a uniform that you set, nothing happens and there is no error. So you can add and remove uniforms freely while you edit the shader live.
 
 ## Sharing code with `#include`
 
@@ -119,16 +119,15 @@ The width follows the value, 1 to 4 components, so one call serves a `float` and
 #include <palette.glsl>   // the shader stdlib
 ```
 
-Plain textual inclusion, expanded before the source ever reaches the GL compiler. You can use `#pragma once`, and include cycles are refused.
+The text of the file is copied in place of the `#include` line, before the shader is compiled. You can use `#pragma once`. Files that include each other in a loop give an error.
 
 
 ## Deck format
 
-A `shader:` item in a [deck format](../../../deck/deck_format) declares what goes *into* the
-shader: its uniforms, its textures, and the region of the plane it draws. That covers most of
-what a single-pass shader needs without any C++. Multi-pass, ping-pong and storage
-buffers need a streaming order the deck cannot express, and stay on the
-[C++ side](../advanced).
+In a [deck](../../../deck/deck_format), a `shader:` item sets the inputs of the shader, which are its
+uniforms, its textures, and the region of the plane it draws. This is enough for most shaders
+with a single pass, without any C++. For several passes, feedback from the previous frame
+(ping-pong) or storage buffers, use [C++](../advanced).
 
 ```yaml
 - shader: sky.frag
@@ -145,20 +144,20 @@ buffers need a streaming order the deck cannot express, and stay on the
 ```
 
 Each uniform **declared with a type** becomes a persistent [tunable parameter](../../../live/params). An entry
-with no type declares nothing and reads an existing value instead, below.
+with no type reads an existing value instead, see below.
 
 Types are `float`, `int`, `bool`, `vec2`, `vec3`, `dir` and `color` (vec4). A `dir` is a
 unit vector. Bounds are
-optional, and a bounded parameter is drawn as a slider rather than a drag field.
+optional. A parameter with bounds is shown as a slider, otherwise as a field you drag.
 
 `<type>[N]` declares an array, from 1 to 64 elements. The shader sees
 `uniform vec3 controls[8];` and the panel shows one parameter per element, named
 `controls[0]` to `controls[7]`, each with its own handle. Its `default` is a list of one
-value per element. Note the quotes: inside a flow mapping yaml reads the brackets itself,
+value per element. Don't forget the quotes. Without them, yaml reads the brackets as a list,
 so write `{type: "vec3[8]", default: [...]}`.
 
-Each texture binds an image file to the sampler of the same name, which the shader declares
-itself:
+Each entry of `textures:` loads an image file. Declare a sampler with the same name in the
+shader to read it:
 
 ```glsl
 uniform sampler2D noise;
@@ -167,13 +166,13 @@ uniform vec2      noise_size;   // optional, its size in pixels
 
 `filter` is `linear` (default) or `nearest`, `wrap` is `clamp` (default) or `repeat`.
 
-Only image files here.
+Only image files work here, apart from [snippet textures](#snippet-textures).
 
 ### A uniform fed by a value that already exists
 
-A list entry with **no type** declares nothing: the uniform is fed by the [snippet
-variable](../../../live/snippets) or [parameter](../../../live/params) of that name, which is
-how a value computed elsewhere reaches a shader with nothing in between:
+An entry with **no type** takes the value of the [snippet variable](../../../live/snippets) or
+[parameter](../../../live/params) with that name. This is the simplest way to send a value
+computed elsewhere to a shader:
 
 ```yaml
 - shader: field.frag
@@ -186,8 +185,8 @@ how a value computed elsewhere reaches a shader with nothing in between:
 
 ### `view` : the shader's world space
 
-`view:` says which region of the plane the shader draws, which makes its pixels addressable
-from outside:
+`view:` sets which region of the plane the shader draws. Slope then knows which point each
+pixel shows, so you can for instance place a label on a point of the shader:
 
 ```yaml
 - shader: field.frag
@@ -196,30 +195,30 @@ from outside:
   view: {center: [1, 0], half: zoom}    # a fixed center, and a half-height read live
 ```
 
-`view: 4` on its own is `{half: 4}`, centered on the origin. `half` and `center` can each be
-a snippet or parameter name instead of a number, so the framing can animate.
+`view: 4` on its own is `{half: 4}`, centered on the origin. `half` and `center` can also be
+the name of a snippet variable or a parameter, so you can animate the view.
 
-An interval per axis is the other form, for a world whose x and y are not the same quantity,
-a plot or a spectrogram. Neither scale then follows the aspect ratio.
+You can also give one interval per axis, when x and y are different quantities, as in a plot
+or a spectrogram. The two axes then have independent scales.
 
 ```yaml
 - shader: convergence.frag
   view: {x: [0, 20], y: [-5, 0.5]}      # from C++: setViewRect(lo, hi)
 ```
 
-In the shader, `iWorld()` is this fragment's world point either way, and `iPixelXY()` the size
-of one pixel in world units, per axis, where `iPixel()` reports the vertical one. Measuring a
-line width with `iPixelXY()` is what keeps it at the same thickness however the axes are
-scaled.
+In both cases, `iWorld()` is the world position of the current pixel. `iPixelXY()` is the size
+of one pixel in world units, for each axis, and `iPixel()` is the vertical one only. Use
+`iPixelXY()` to compute line widths, so that lines have the same thickness whatever the scale
+of the axes.
 
-A label can then be placed on a point *of that space*, with `tracker` or `follow:` on the
-[tracking page](../../../placement/tracking#following-a-point-of-a-shader), and it is placed on
-what the shader draws for that value. Without a `view:` a shader has no world points.
+To place a label on a point *of that space*, use `tracker` or `follow:`, see the
+[tracking page](../../../placement/tracking#following-a-point-of-a-shader). This needs a
+`view:`.
 
 ### On a shader registered from C++
 
-All three keys also apply to an `object:` naming a shader, so a shader that needed C++ for
-its updater does not lose the declarative layer with it:
+These three keys also work on an `object:` that is a shader created in C++, for instance
+because it needs an updater:
 
 ```yaml
 - object: field
@@ -228,12 +227,12 @@ its updater does not lose the declarative layer with it:
     - reveal
 ```
 
-Its parameters are named after the object, not the item's `id:`, so they hold however many
-slides show it, and a hot reload drops only what the deck declared last time, leaving the binds of its
-C++ owner in place. Declaring these keys on more than one item is reported, and
-an `object:` that is a group, or not a shader, refuses them.
+The parameters are named after the object, not after the `id:` of the item, so they are the
+same on every slide that shows it. A hot reload only changes what the deck has set, and keeps what
+you bound in C++. Write these keys on one item only, otherwise you get a warning. They do
+not work on an `object:` that is a group or is not a shader.
 
 ## Snippet textures
 
-A texture can also be fed by a lua function instead of an image file, see [snippet functions in
+A texture can also come from a lua function instead of an image file, see [snippet functions in
 shaders](../../../live/snippets#snippet-functions-in-shaders).

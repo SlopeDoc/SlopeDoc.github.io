@@ -6,7 +6,7 @@ title: C++ objects
 
 Anything the deck cannot express (computed geometry, quantities, a simulation step) is defined in C++ and registered under a name, then placed by the deck with `object: name`.
 
-Register an object for the computation, not for the choreography: a value that only needs tuning is a [parameter](../../live/params), and the shape of a motion can be a [snippet](../../live/snippets).
+Use C++ objects for the computation, not for the animation details. For a value you only want to tune, use a [parameter](../../live/params). For the shape of a motion, use a [snippet](../../live/snippets).
 
 ```c++
     auto spot = Mesh::Add("spot.obj");
@@ -21,11 +21,11 @@ Register an object for the computation, not for the choreography: a value that o
 !!! note "```registerObject(name, PrimitivePtr)``` / ```registerObject(name, PrimitiveInSlide)```: already-built"
 !!! note "```registerObject(name, PrimitiveGroup)``` (or its factory): several primitives placed together"
 
-Factories are called lazily, the first time the deck uses the name, and the result is cached: a hot reload re-places the same primitive instead of rebuilding it, so meshes, textures and compiled latex survive edits.
+A factory is a function that creates the primitive. It is called only once, the first time the deck uses the name. A hot reload then uses the same primitive again, so meshes, textures and compiled latex are not rebuilt.
 
 ### Keeping the tunable part out of C++
 
-Even a heavy updater reads *numbers*, which need not be compiled in. Declare a [parameter](../../live/params) next to the updater that reads it, and tune it live:
+Even a heavy updater reads a few *numbers*, and you should not have to recompile to change them. Declare a [parameter](../../live/params) next to the updater that reads it, and tune it live:
 
 ```c++
 deck.registerObject("wobbly_spot", []() {
@@ -38,7 +38,7 @@ deck.registerObject("wobbly_spot", []() {
 });
 ```
 
-When what you keep editing is the *shape* of the motion rather than a constant, read it from a [snippet](../../live/snippets) and the C++ side stops changing:
+If you keep editing the *shape* of the motion rather than a constant, read it from a [snippet](../../live/snippets), so you no longer need to change the C++:
 
 ```c++
 spot->setUpdater([=](TimeObject t){
@@ -46,11 +46,11 @@ spot->setUpdater([=](TimeObject t){
 });
 ```
 
-The mesh, the deform loop and the upload stay compiled, while the amplitude and the phase are in a file you save.
+The mesh and the deform loop stay in compiled C++. The amplitude and the phase are in a file that is reloaded when you save it.
 
 ### A registered shader keeps its deck inputs
 
-A shader registered from C++ for an updater, a multi-pass setup or a data texture does not lose the declarative layer with it: [`uniforms:`, `textures:` and `view:`](../../Primitives/Shader/basics#on-a-shader-registered-from-c) apply to an `object:` as to a `shader:` item.
+You may need C++ to create a shader, for an updater, several passes or a data texture. You can still set its [`uniforms:`, `textures:` and `view:`](../../Primitives/Shader/basics#on-a-shader-registered-from-c) in the deck, on the `object:` item, as you would on a `shader:` item.
 
 ```yaml
 - object: field
@@ -61,7 +61,7 @@ A shader registered from C++ for an updater, a multi-pass setup or a data textur
 
 ### Synchronizing with the deck : keyframes
 
-An updater branching on `t.relative_frame_number` assumes a step structure that the deck can freely reorder. Instead, mark the relevant frame in the deck with a [keyframe](../deck_format#keyframes) and test it by name: the branch follows the label wherever it moves:
+An updater that tests `t.relative_frame_number` breaks when you reorder the steps of the deck. Instead, mark the frame in the deck with a [keyframe](../deck_format#keyframes) and test it by name. The test still works when you move the keyframe:
 
 ```yaml
 - object: wobbly_spot
@@ -76,6 +76,6 @@ spot->setUpdater([=](TimeObject t){
 });
 ```
 
-`afterKeyframe` is true from the marked frame on, `atKeyframe` exactly on it, `beforeKeyframe` strictly before. An unknown label warns once in the terminal and answers false.
+`afterKeyframe` is true from the marked frame on, `atKeyframe` exactly on it, `beforeKeyframe` strictly before. For an unknown label, they return false and print one warning in the terminal.
 
-A keyframe is also a *clock* and a *weight*, which lets an updater ease and blend rather than only switch: see [animation](../../Primitives/Animation#counting-from-a-keyframe).
+An updater can also read the time since a keyframe, or a weight between 0 and 1, to make smooth changes instead of sudden ones, see [animation](../../Primitives/Animation#counting-from-a-keyframe).

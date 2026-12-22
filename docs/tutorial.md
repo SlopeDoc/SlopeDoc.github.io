@@ -4,7 +4,7 @@ title: Step by step example
 
 Let's create a simple set of slides, in the full C++ way, to illustrate the global behavior of the library.
 
-Note that the [deck way](../deck/getting_started/) is simpler and nicer to use, but the C++ way has complete control over everything.
+Note that the [deck way](../deck/getting_started/) is simpler and nicer to use, but the C++ way gives you complete control over everything.
 
 ## Simple template
 
@@ -29,21 +29,21 @@ int main(int argc,char** argv) {
     return 0;
 }
 ```
-We use ```Latex::UsePackage``` to append before all latex files the *libertine* package to set the font for the text and formulas and ```LatexLoader::Init("text.json")``` to indicate the file for the [hot reloading](../Primitives/Latex/dynamic) of the text. Even for simple text, assume that you will have to edit the text many times so using the hot-reloading is always a good idea.
+```Latex::UsePackage``` adds the *libertine* package to every latex file, which sets the font of the text and formulas. ```LatexLoader::Init("text.json")``` gives the file that holds the text, so that it can be [hot-reloaded](../Primitives/Latex/dynamic). You will edit your text many times, even simple text, so hot reloading is always a good idea.
 
-Note that a good idea to reduce compilation time would be to generate each group of slides in different cpp files to avoid recompiling everything at each edits, but let's do everything in one block for the sake of clarity.
+To compile faster, you can put each group of slides in its own cpp file, so that an edit does not recompile everything. Here we keep everything in one file to stay clear.
 
 
 ## Titles
 
-[Titles](../Primitives/Latex/titles) are essential in a presentation and in slope they allow to label each group of slides to enable jumping back and forth between slide groups. They appear larger than standard text and are unique to a slide. Let's make it appear at the center first, and then make it move to the top at the next slide.
+[Titles](../Primitives/Latex/titles) are essential in a presentation. In slope they also name each group of slides, so you can jump between groups. They are larger than standard text, and a slide has only one. Let's show the title at the center first, then move it to the top on the next slide.
 
 ``` c++
     show << Title("The moon and the tides")->at(CENTER);
     show << inNextFrame << TOP;
 ```
 
-Note that only adding ```TOP``` will refer automatically to the last primitive inserted. Here it is equivalent to:
+```TOP``` on its own applies to the last primitive inserted. Here it is the same as:
 
 ``` c++
     auto title = Title("The moon and the tides");
@@ -53,7 +53,7 @@ Note that only adding ```TOP``` will refer automatically to the last primitive i
 
 ## Primitives and camera
 
-The core objects in slope are the primitives, that are either [screen ones](Primitives/screen_primitives.md) (purely in 2D space in the screen), or [Polyscope ones](Primitives/polyscope_primitives.md), we can start by adding a sphere:
+Everything you show in slope is a primitive. There are [screen primitives](Primitives/screen_primitives.md), drawn in 2D on the screen, and [Polyscope primitives](Primitives/polyscope_primitives.md), in the 3D scene. Let's start by adding a sphere:
 
 ``` c++
     // adding a mesh
@@ -66,14 +66,14 @@ At this point, you should get this:
 <video src="../static/tuto1.mp4" muted autoplay loop controls width="100%" >
 </video>
 
-We first adapt the camera to the scene by changing it as usual with polyscope and you can save the view by pressing ```c``` and here we save it under ```view1``` and add it to the scene:
+Move the camera as usual in polyscope, then press ```c``` to save the view. Here we save it as ```view1``` and add it to the slide:
 ``` c++
     show << CameraView::Add("view1");
 ```
 
 ## Text and hot-reloading
 
-We can also start adding text, do it by modifying the latex source file, here ```text.json```:
+Now let's add text, by editing the latex source file, here ```text.json```:
 === "main.cpp"
     ``` cpp
         show << LatexLoader::LoadWithAnchor("moon1");
@@ -85,7 +85,7 @@ We can also start adding text, do it by modifying the latex source file, here ``
     }
     ```
 
-We can hot-reload the text (and its width) in the json file, and we can move (and scale) the text as we loaded it with a [(persistent) anchor](../placement/persistant_placement).
+The text and its width are hot-reloaded from the json file. You can also move and scale the text with the mouse, because we loaded it with a [(persistent) anchor](../placement/persistant_placement).
 
 <video src="../static/tuto2.mp4" muted autoplay loop controls width="100%" >
 </video>
@@ -108,7 +108,7 @@ And a text label that follows the point:
 
 ## Polyscope quantities
 
-We can also make a scalar field appear at a different moment than the mesh itself, and access to its own polyscope attributes:
+A scalar field can appear at a different moment than its mesh, and you can change its own polyscope settings:
 
 ```cpp
     Vec tide = Vec::Zero(planet->getVertices().size());
@@ -117,7 +117,7 @@ We can also make a scalar field appear at a different moment than the mesh itsel
     tide_plot->q->setColorMap("blues");
 ```
 
-A simple yet powerful animation idea is to update the scalar values and the mesh itself in a single updater:
+A simple but powerful idea is to update the scalar values and the mesh in the same updater:
 
 ```cpp
     auto verts = planet->getVertices();
@@ -141,7 +141,7 @@ A simple yet powerful animation idea is to update the scalar values and the mesh
 <video src="../static/tuto3.mp4" muted autoplay loop controls width="100%" >
 </video>
 
-Overall pretty simple right?
+Pretty simple, right?
 
 # Full code
 

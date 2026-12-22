@@ -8,7 +8,7 @@ The object to scene transform can be set with:
     M->localTransform = Transform::ScalePositionRotate(...);
 ```
 
-Each object transform can be controlled on each slide with the ```at``` method:
+To give an object a different transform on each slide, use the ```at``` method:
 ``` c++ 
     show << M->at(vec(1,1,1)) // same as at(Transform::Translation(x));
     show << inNextFrame << M->at(vec(-1,-1,-1)); // will transition between transforms
@@ -16,13 +16,13 @@ Each object transform can be controlled on each slide with the ```at``` method:
 
 ### Persistent transform and live editing
 
-Just as for [Persistent 2D positions](../../placement/persistant_placement), setting a label allows the transform to be modified live:
+As for [persistent 2D positions](../../placement/persistant_placement), give a label to the transform to edit it live:
 ``` c++
    show << M->at("bunny");
 ```
-by pressing ```t```, where you get access to gizmos.
+Then press ```t``` to move the object with gizmos.
 
-Here is a demonstration of the interpolation between two frames with different persistent transforms:
+Here is the transition between two slides with different persistent transforms:
 <video src="../../static/guizmos.mp4" muted autoplay loop controls width="100%" >
 </video>
 

@@ -4,16 +4,16 @@ title: Python decks
 
 Many people, in geometry and elsewhere, use Python, so here it is! 
 
-The yaml format does not change at all and you can register the objects of a deck from a Python script instead of C++.
-This also has the ***huge*** advantage of not having to recompile anything, and the animations themselves are also hot-reloaded!
+The yaml format is exactly the same, but you register the objects of the deck from a Python script instead of C++.
+This has the ***huge*** advantage that there is nothing to recompile, and even the animations are hot-reloaded!
 
-The good thing with Python is that it's super easy to use, just do:
+It is also super easy to install:
 
 ```
 pip install slope-slides
 ```
 
-The module is imported as `slope`. LaTeX, ImageMagick and ffmpeg are needed as for a C++ project, see [dependencies](../../cmake#dependencies).
+The module is imported as `slope`. You need LaTeX, ImageMagick and ffmpeg, as for a C++ project, see [dependencies](../../cmake#dependencies).
 
 ### A minimal Python deck
 
@@ -53,9 +53,9 @@ Text, formulas, images, plots and placement stay in the deck.
 
 ### Editing the script while it runs
 
-In Python even the animations are hot-reloaded! You can even edit the script in the [in-app editor](../../live/editor).
+Save the script and its animations are reloaded! You can also edit it in the [in-app editor](../../live/editor).
 
-To avoid recomputing heavy stuff at each reload, save your results in the cache:
+To avoid repeating slow computations at each reload, save their results in the cache:
 
 ```python
 def geodesics(V, F, source):
@@ -94,7 +94,7 @@ end
 
 ### Polyscope
 
-`.pc` is the polyscope object of a primitive, the one of the [polyscope Python package](https://polyscope.run/py/). Its quantities are added with the usual polyscope calls, and `slope.AddPolyscopeQuantity` makes one an object of the deck:
+`.pc` is the polyscope object of a primitive, as in the [polyscope Python package](https://polyscope.run/py/). Add quantities to it with the usual polyscope calls, then use `slope.AddPolyscopeQuantity` to place a quantity in the deck:
 
 ```python
 q = bunny.pc.add_vertex_scalar_quantity("height", V[:, 1])
@@ -110,12 +110,12 @@ bunny.updater = pulse
 `update` takes the values, vectors, colors or UV coordinates of the quantity.
 
 !!! warning "Import slope before polyscope"
-    `import polyscope` then uses the polyscope inside slope. The other order raises an `ImportError`.
+    In this order, `import polyscope` uses the polyscope inside slope. The other order raises an `ImportError`.
 
 ### What is available
 
-The API/names and arguments are the same as in C++.
-Geometry is given as numpy arrays or lists for performance.
+Names and arguments are the same as in C++.
+Geometry is given as numpy arrays or lists.
 
 
 | Class | |

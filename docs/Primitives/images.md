@@ -18,10 +18,10 @@ show << Image::Add("slope_logo.png");
 
 ### Changing an image while the talk runs
 
-An image is usually a file read once, but its pixels can be replaced at any
-time. 
+An image is usually read once from a file, but you can replace its pixels at any
+time.
 
-You can also create a placeholder to be replaced with an image in a live demo:
+For a live demo, you can also create an empty image and fill it later:
 
 ```c++
 // on the slide from the start, transparent until something fills it
@@ -36,9 +36,8 @@ still->updateImage(pixels.data(), w, h);    // from RGBA pixels, first row on to
 ```
 
 !!! note "```c++ void updateImage(const unsigned char* rgba, int w, int h);```"
-    Replaces the pixels. RGBA, first row at the top. A size change reallocates,
-    so a source that switches resolution is fine, and a null pointer clears to
-    transparent.
+    Replaces the pixels, given as RGBA with the first row at the top. The size can
+    change from one call to the next. A null pointer makes the image transparent.
 
 
 ## Gifs
@@ -56,10 +55,9 @@ show << Gif::Add("puppy_dance.gif");
     - ```bool loop``` does the gif repeat (default: true)
 
 !!! warning "Warning"
-    Gifs are simply decomposed in images (in a cache) and then rendered
-    sequentially, hence it easily takes a lot of space. For anything longer than
-    a few seconds, prefer [Video](../video), which streams instead of holding
-    every frame.
+    Slope splits a gif into images, stores them in the cache and shows them one after
+    the other, which can take a lot of space. For anything longer than a few seconds,
+    use a [Video](../video) instead, which does not keep every frame in memory.
 
 See the [deck format](../../deck/deck_format) for the placement keys.
 
@@ -79,5 +77,5 @@ See the [deck format](../../deck/deck_format) for the placement keys.
   loop: false           # stop on the last frame instead of restarting
 ```
 
-`scale` sizes the image itself. To scale one *placement* of it, and animate that
-between steps, use `zoom` (see the [deck format](../../deck/deck_format)).
+`scale` sets the size of the image itself. To change its size on one slide, with an
+animation between steps, use `zoom` (see the [deck format](../../deck/deck_format)).

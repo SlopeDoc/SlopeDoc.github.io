@@ -4,7 +4,7 @@ title: Timed pauses
 
 If, despite your best efforts, you tend to speak too fast during presentations, slope has the solution for you: forced breaks!
 
-Instead of directly going to the next slide when you press ``right arrow``, if you added a ``Pause(t)`` to the current slide, then it will take ``t`` seconds before going to the next slide!
+Add a ``Pause(t)`` to a slide, and when you press ``right arrow``, slope waits ``t`` seconds before going to the next slide!
 
 ```c++
     show << Mesh::Add("bunny.obj");

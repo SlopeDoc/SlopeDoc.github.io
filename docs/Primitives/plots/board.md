@@ -18,57 +18,57 @@ show << Board::Add("fig", vec2(-M_PI, M_PI), vec2(-1.2, 1.2))->at("figure")
 | --- | --- |
 | `Board` | the frame: background, data rectangle, grid, axes, tick labels. No data of its own |
 | [`Plot`](../plot) | one curve, drawn in the rectangle of the board it names |
-| [`Scatter`](../scatter) | the measurements themselves, as marks |
-| `Legend` | what the curves of a board are called, in one of its corners |
+| [`Scatter`](../scatter) | data points, drawn as marks |
+| `Legend` | the names of the curves of a board, in one of its corners |
 
-Each plot primitive is independent so you can make them appear and disappear when you want. You can edit each primitive shader to customize the look.
+Each of these is a separate primitive, so you can make them appear and disappear when you want. To change the look of a board or a curve, edit its shader.
 
 ## Adding one
 
 !!! note "```c++ Board::Add(std::string name, optional<vec2> x, optional<vec2> y, int w = 1100, int h = 620);```"
-    A range given here is fixed; omitted, it is a tunable parameter. `w` and `h`
-    are the render resolution of the frame.
+    If you give a range here, it is fixed. If you leave it out, it is a tunable parameter.
+    `w` and `h` are the resolution of the frame, in pixels.
 
-A board is known by its name. `Plot::Add("sine", "fig", f)` takes the board or
-that name. Use `setRange(x, y)` to change the view.
+Other primitives refer to a board by its name. In `Plot::Add("sine", "fig", f)`, the second
+argument is the board or its name. Use `setRange(x, y)` to change the view.
 
-## What it publishes
+## Settings
 
-Everything the board is made of is published under its name:
+All the settings of a board start with its name:
 
 | Setting | | Default |
 | --- | --- | --- |
 | `fig/xrange` `fig/yrange` | the data interval across and up | (-1, 1) |
 | `fig/xscale` `fig/yscale` | `linear` or `log` | linear |
-| `fig/xstep` `fig/ystep` | data units between ticks, 0 for round numbers from the range | 0 |
+| `fig/xstep` `fig/ystep` | distance between ticks in data units, 0 to choose round numbers automatically | 0 |
 | `fig/tick_font` | `latex` or `text` | latex |
 | `fig/tick_size` | how big the tick labels are | 0.4 |
-| `fig/xticks` | which edge carries the labels: `bottom` `top` `none` | bottom |
+| `fig/xticks` | where the labels are: `bottom` `top` `none` | bottom |
 | `fig/yticks` | `left` `right` `none` | left |
 | `fig/show_grid` `fig/show_axes` `fig/show_frame` | the grid, the lines x = 0 and y = 0, the border | true |
 | `fig/background` `fig/grid` `fig/axis` | the rectangle, the grid lines, the axes and labels | white |
 | `fig/line_width` | pixels, the frame and axis weight | 1.8 |
 
-Latex ticks cost a compile per label, so a range that moves every frame wants
+With latex ticks, each label has to be compiled. If the range changes every frame, use
 `tick_font: text`.
 
 ## Axis names and labels
 
-For the sake of simplicity, you must add axis names by hand, as standard text.
-You may use `label(primitive, at)` to follow a point in the data space.
+There are no automatic axis names. Add them yourself, as normal text.
+Use `label(primitive, at)` to attach a text to a point given in data coordinates.
 
 !!! note "```c++ Board::label(ScreenPrimitivePtr p, vec2 at, vec2 offset = vec2::Zero());```"
-    `at` is in data units, on a log axis too. `offset` is added afterwards in
-    screen units, to clear the point itself.
+    `at` is in data units, on a log axis too. `offset` then shifts the
+    label in screen units, so that it does not hide the point.
 
 ```c++
 show << fig->label(Formula::Add("\\varepsilon_{20}"), vec2(20, 1e-4), vec2(-0.03, 0));
 ```
 
-The point is resolved every frame, so the label follows the view: `setRange`, or a
-snippet owning `fig/xrange`, moves it.
+The label follows the point when the view changes, for instance with `setRange` or with a
+snippet that controls `fig/xrange`.
 
-From a deck, `follow:` places anything at a point of the board:
+In a deck, use `follow:` to place an item on a point of the board:
 
 ```yaml
 - formula: \varepsilon_{20}
@@ -86,14 +86,14 @@ From a deck, `follow:` places anything at a point of the board:
 
 ## Setting a value
 
-Every name a board, a curve or a legend publishes is settable three ways, in
-this order of priority:
+You can set each setting of a board, a curve or a legend in three ways. The first one in
+this table has priority:
 
 | | |
 | --- | --- |
-| a [snippet](../../../live/snippets) section of that name | drives it, never a parameter |
-| a deck key, or `settings.set` from C++ | fixes it, never a parameter |
-| neither | a [parameter](../../../live/params), tunable in the Tuner and saved |
+| a [snippet](../../../live/snippets) with that name | the snippet controls the value |
+| a deck key, or `settings.set` from C++ | the value is fixed, and not in the Tuner |
+| neither | the value is a [parameter](../../../live/params), which you change in the Tuner and which is saved |
 
 ```lua
 --- fig/xrange
@@ -107,9 +107,9 @@ fig->settings.set("xticks", "right");   // fixed, gone from the Tuner
 
 ## The legend
 
-`Legend::Add("fig")` lists the curves and scatters of that board, in the order
-they were declared, each drawing its own swatch, under its `caption` or else its
-name. It publishes under `fig_legend/`:
+`Legend::Add("fig")` lists the curves and scatters of that board, in the order you
+declared them. Each one has a sample of its line or mark (its swatch), and its `caption`, or its name
+if it has no caption. The settings start with `fig_legend/`:
 
 | Setting | | Default |
 | --- | --- | --- |
@@ -121,16 +121,15 @@ name. It publishes under `fig_legend/`:
 
 ## The shader is a file you edit
 
-A board and a curve *are* [shaders](../../Shader/basics). The first time one is
-shown, its fragment program is written to `views/<name>.glsl` and drawn from
-there, hot-reloaded like any other. Open the file mid-talk and the figure
-changes as you save. Delete it and the default comes back.
+Boards and curves *are* [shaders](../../Shader/basics). The first time one is shown,
+slope writes its shader to `views/<name>.glsl`. This file is hot-reloaded. Edit it while
+the talk runs and the figure changes when you save. Delete it to go back to the default.
 
-The uniforms are bound already, named after the settings above. A board gets
+The uniforms are already set, with names close to the settings above. A board has
 `background`, `grid_color`, `axis_color`, `grid_step`, `axis_at` (where x = 0 and
-y = 0 fall), `line_width` and `show` (grid, axes, frame), and draws in the
-board's data space, read as `iWorld()`. What a curve gets, and an example of
-editing one, is on the [curves](../plot#its-shader) page.
+y = 0 fall), `line_width` and `show` (grid, axes, frame), and `iWorld()`
+gives the position in data coordinates. For the uniforms of a curve and an example, see the
+[curves](../plot#its-shader) page.
 
 ## Deck format
 
@@ -145,5 +144,5 @@ editing one, is on the [curves](../plot#its-shader) page.
   corner: bottom_left
 ```
 
-A [plot](../plot#deck-format) and a [scatter](../scatter#deck-format) name their
-board with `board:`, or take the last one declared above them.
+Set the board of a [plot](../plot#deck-format) or a [scatter](../scatter#deck-format)
+with `board:`. By default, it is the last board declared above it.

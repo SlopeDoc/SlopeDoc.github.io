@@ -33,15 +33,15 @@ Want to play a demo? Run a video! Unlike Gifs, videos are streamed using ```ffmp
 
 !!! note "```c++ Video::Add(std::string file, int decode_width = 0, bool loop = true, bool autoplay = true);```"
     - ```std::string file``` if relative then look in [data path](../../options).
-    - ```int decode_width``` decode at this width, `0` meaning the window width.
+    - ```int decode_width``` width at which the video is decoded, `0` for the window width.
     - ```bool loop``` restart at the end (default: true)
     - ```bool autoplay``` start playing as soon as the slide is reached
-      (default: true). With `false` the first frame is held until clicked.
+      (default: true). With `false`, the first frame stays until you click.
 
 
 ## Playing, pausing, speed
 
-Click the clip to play or pause it. 
+Click the video to play or pause it.
 
 ```c++
 v->play();
@@ -50,29 +50,29 @@ v->togglePlay();
 bool running = v->isPlaying();
 ```
 
-Speed is a callable read every frame, so a [tunable parameter](../../live/params)
-can drive it live while you talk:
+The speed is a function called every frame, so you can control it live with a
+[tunable parameter](../../live/params):
 
 ```c++
 auto speed = Params::Add("video/speed", 1., 0., 3.);
 v->speed = [speed] { return (scalar)speed; };
 ```
 
-The smaller the video is, the cheaper it is to display. Please use the right
-`decode_width` if you plan on playing it in a smaller size.
+A smaller video is faster to display. If you show it small on the slide, please set
+`decode_width` accordingly.
+
 ```c++
 auto small = Video::Add("clip.mp4", 640);
 ```
 
-Left at `0` it decodes at the window width. Note that this is the decode size,
-not the display size: how big the clip appears on the slide is a matter of
-[placement](../../placement/absolute) and `StateInSlide` like any other screen
+`decode_width` does not change the size of the video on the slide. Set that size with
+the [placement](../../placement/absolute) and `StateInSlide`, like for any other screen
 primitive.
 
 ## Webcam
 
-Whether you want to record your slides with your head moving around or do a live demo of an image effect
-you can feed a video stream like your webcam:
+You can show your webcam on a slide, to record your talk with your face on it or to do a
+live demo of an image effect:
 
 === "C++"
 
@@ -93,15 +93,15 @@ you can feed a video stream like your webcam:
 ### Builder
 
 !!! note "```c++ Webcam::Add(std::string device = \"/dev/video0\", int w = 1280, int h = 720, int fps = 30, std::string input_format = \"mjpeg\");```"
-    - ```std::string device``` the v4l2 device node.
-    - ```int w, int h, int fps``` the mode to open the device in.
-    - ```std::string input_format``` `mjpeg` or `yuyv422`, most commonly.
+    - ```std::string device``` the camera device (v4l2).
+    - ```int w, int h, int fps``` the resolution and frame rate asked from the camera.
+    - ```std::string input_format``` usually `mjpeg` or `yuyv422`.
 
 ## Snapshots
 
-A frame can be read from either primitive, and combined with
-[`Image::updateImage`](../images#changing-an-image-while-the-talk-runs) to put a
-still image into a slide that is already running:
+You can read a frame from a video or a webcam. With
+[`Image::updateImage`](../images#changing-an-image-while-the-talk-runs), you can then show
+it as a still image while the slide runs:
 
 ```c++
 auto cam   = Webcam::Add();
@@ -115,17 +115,16 @@ show << cam->at("cam")
         }, "camera");
 ```
 
-The button belongs in an [ImGui widget](../../live/interactivity), not in the
-camera's `updater`. The widget opens and closes its own window around the
-callback, and it is a primitive like any other, so the button is only on screen
-while the slide is.
+Put the button in an [ImGui widget](../../live/interactivity), not in the `updater` of
+the camera. The widget creates its own window, and it is a primitive like any other, so
+the button is only visible on its slide.
 
-The `Image` has to be on the slide from the start, transparent, rather than
-added when the button is pressed: the slideshow is already running by then, so
-a snapshot refills a texture instead of inserting a primitive.
+Add the `Image` to the slide from the start, transparent. You cannot add a primitive
+when the button is pressed, because the show is already running. The snapshot only
+fills the existing image.
 
 !!! note "```c++ std::vector<unsigned char> framePixels() const;```"
-    The frame currently in the texture, RGBA, first row at the top.
+    The current frame, as RGBA pixels with the first row at the top.
 
 !!! note "```c++ bool saveFrame(const std::string& file) const;```"
     Writes that frame to a png.
@@ -154,6 +153,5 @@ a snapshot refills a texture instead of inserting a primitive.
   stats: true           # overlay the decode counters
 ```
 
-Changing `scale`, `speed` or `stats` reloads without restarting the decoder. Changing
-anything that shapes the decode, `decode_width` or a camera's mode, restarts
-it.
+Changing `scale`, `speed` or `stats` does not restart the video. Changing
+`decode_width`, or the resolution, frame rate or format of a camera, restarts it.

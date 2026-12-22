@@ -18,22 +18,22 @@ show << Board::Add("conv")->at("figure")
     Scatter::Add("s", fig, ys, vec2(0, 10));   // values on a grid
     ```
 
-A point outside the range is not drawn.
+Points outside the range are not drawn.
 
-## What it publishes
+## Settings
 
 | Setting | | Default |
 | --- | --- | --- |
-| `s/color` | the ink | next in the board's palette |
+| `s/color` | color of the marks | next in the board's palette |
 | `s/size` | radius of a mark, in pixels | 5 |
-| `s/reveal` | how much of it is there, 0 to 1 | 1 |
+| `s/reveal` | how much of it is shown, 0 to 1 | 1 |
 
-Like a curve it arrives left to right, and `caption` is what a
-[legend](../board#the-legend) calls it. Setting one of these names is the same
-[three ways](../board#setting-a-value) as everywhere else.
+Like a curve, a scatter appears from left to right, and `caption` is its text in the
+[legend](../board#the-legend). You can change these settings in the same
+[three ways](../board#setting-a-value) as those of a board.
 
-Marks are drawn over the board with ImGui, so a scatter carries no shader and
-writes no `views/*.glsl` file.
+The marks are drawn with ImGui, so a scatter has no shader and no `views/*.glsl` file
+to edit.
 
 ## Deck format
 

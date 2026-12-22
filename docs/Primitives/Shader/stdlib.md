@@ -4,7 +4,7 @@ title: A Shader "STL"
 
 Most shaders use a fairly common codebase (Inigo's sdfs, colormaps, camera handling, etc...). To avoid having to recode everything every time, slope offers common shader functions!
 
-Here are the current existing functions, and small examples, that you can include in Slope shaders:
+Here are the files you can include in your shaders, with their functions and small examples:
 
 === "camera.glsl"
 
@@ -15,8 +15,8 @@ Here are the current existing functions, and small examples, that you can includ
     | `orbitRayTarget(radius, target, out ro, out rd)` | driven by the cursor while hovered, a fixed 3/4 view otherwise |
     | `orbitRay(out ro, out rd)` | `orbitRayTarget` with a stock radius/target |
     | `screenPoint()` | this fragment's position on the window, 0..1 with y up, whatever rectangle the shader is drawn into |
-    | `screenToLocal(s)` | the way back, a screen position as this shader's own uv |
-    | `screenAspect()` | the window's aspect, where `iAspect` is the rectangle's |
+    | `screenToLocal(s)` | the inverse, from a window position to the uv of this shader |
+    | `screenAspect()` | aspect ratio of the window (`iAspect` is the one of the shader's rectangle) |
     | `polyscopeNDC()` | this fragment's position in polyscope's normalised device coordinates |
     | `polyscopeRay(out ro, out rd)` | the ray polyscope itself would trace through this fragment |
     | `polyscopeDepth(world_pos)` | depth of a world point, in polyscope's depth-buffer convention |
@@ -27,7 +27,7 @@ Here are the current existing functions, and small examples, that you can includ
     | `sceneOcclusion(world_pos, fade)` | soft occlusion, 0..1, easing over `fade` world units |
     | `sceneWorldPos()` | world-space position of the 3D scene's surface at this fragment |
 
-    An orbit-camera raymarch, no C++ camera setup involved:
+    A raymarched scene with an orbit camera, without any C++ for the camera:
 
     ```glsl
     #include <sdf.glsl>
@@ -48,7 +48,7 @@ Here are the current existing functions, and small examples, that you can includ
     }
     ```
 
-    The same scene, registered to polyscope's camera and occluded by real meshes instead (see [The 3D Scene](../scene); calling `visibleOverScene` here is what turns depth compositing on, no C++ needed):
+    A similar scene, but with polyscope's camera, and hidden by the meshes in front of it. Calling `visibleOverScene` turns depth compositing on, no C++ needed (see [The 3D Scene](../scene)):
 
     ```glsl
     #include <camera.glsl>
@@ -97,7 +97,7 @@ Here are the current existing functions, and small examples, that you can includ
     | `sdCylinder(p, h, r)` | capped, y-axis |
     | `sdCappedCone(p, a, b, ra, rb)` | frustum between two points; either radius may be 0 for a plain cone |
     | `sdRoundCone(p, a, b, r1, r2)` | like `sdCapsule` but tapered, smooth tip |
-    | `sdEllipsoid(p, r)` | bound, not exact; `r` = the three semi-axes |
+    | `sdEllipsoid(p, r)` | approximate distance; `r` = the three semi-axes |
 
     **Combining**
 
@@ -144,7 +144,7 @@ Here are the current existing functions, and small examples, that you can includ
     }
     ```
 
-    The 2D primitives, drawn flat, no raymarching, just a sign test:
+    The 2D shapes, without raymarching, colored where the distance is negative:
 
     ```glsl
     #include <sdf.glsl>
@@ -168,24 +168,24 @@ Here are the current existing functions, and small examples, that you can includ
 
 === "raymarch.glsl"
 
-    Sphere tracing over an SDF, plus the shading terms that make the result read as a rendering rather than a depth map. Every shader including this one must define `sceneSDF(vec3 p)`: the functions here call it, so leaving it undefined is a link error even if you never call them yourself.
+    Sphere tracing of an SDF, and functions to shade the result. If you include this file, your shader must define `sceneSDF(vec3 p)`, otherwise it does not link, even if you use none of these functions.
 
     | Function | |
     | --- | --- |
     | `marchScene(ro, rd, out pos)` | walks the ray to the surface; returns whether it hit |
     | `marchDistance(ro, rd)` | distance along the ray, or `MARCH_MAX_DIST` if it escaped |
     | `sceneNormal(p)` | the SDF's gradient, by central differences |
-    | `softShadow(ro, rd, mint, maxt, sharpness)` | penumbra comes free from the distance field |
+    | `softShadow(ro, rd, mint, maxt, sharpness)` | shadow with soft edges |
     | `ambientOcclusion(p, n)` | how enclosed a point is |
     | `fresnel(rd, n, power)` | grazing-angle rim light |
     | `checker(p, scale)` | checkerboard in world-space plane coordinates |
     | `shadeDefault(p, n, rd, albedo, light_dir)` | one key light, soft shadow, ambient, rim |
 
-    `MARCH_STEPS` / `MARCH_MAX_DIST` / `MARCH_EPS` are `#define`s, overridable before the `#include` if the defaults march too coarse or too far for your scene. See the `sdf.glsl` tab above for a full scene using these.
+    `MARCH_STEPS` / `MARCH_MAX_DIST` / `MARCH_EPS` are `#define`s. If the default steps are too coarse or go too far for your scene, define your own values before the `#include`. See the `sdf.glsl` tab above for a full scene using these.
 
 === "noise.glsl"
 
-    Hash-based: no textures, no seeds, and the same input always gives the same output, which is exactly what makes it safe to use inside a ping-pong feedback loop.
+    Noise computed from a hash, with no textures and no seeds. The same input always gives the same output, so you can safely use it in a shader that reads its previous frame.
 
     | Function | |
     | --- | --- |
@@ -195,7 +195,7 @@ Here are the current existing functions, and small examples, that you can includ
     | `gradientNoise(p)` | Perlin-style, -1..1 |
     | `fbm(p, octaves)` | fractal sum of `valueNoise`, 2D or 3D |
     | `ridgedFbm(p, octaves)` | creases instead of blobs |
-    | `domainWarp(p, octaves, strength)` | warp the domain by more noise |
+    | `domainWarp(p, octaves, strength)` | noise whose input is distorted by another noise |
     | `worley(p)` | (nearest, second-nearest) cell-point distance |
     | `curlNoise(p, eps)` | divergence-free 2D flow |
 
@@ -211,7 +211,7 @@ Here are the current existing functions, and small examples, that you can includ
 
 === "colormap.glsl"
 
-    Scientific colour maps, as polynomial fits over `t` in 0..1. The sequential ones are perceptually uniform (equal steps in `t` read as equal steps in brightness), which a raw hue ramp does not give.
+    Scientific colour maps, for `t` in 0..1. The sequential ones are perceptually uniform, which means that equal steps in `t` look like equal steps in brightness. This is not true of a simple rainbow.
 
     | Function | |
     | --- | --- |
@@ -221,7 +221,7 @@ Here are the current existing functions, and small examples, that you can includ
     | `cosinePalette(t, offset, amp, freq, phase)` | Inigo Quilez's cosine-gradient formula, tunes a whole custom scheme from four vectors |
     | `remap(v, lo, hi)` | maps `v` to 0..1 across `[lo, hi]` |
     | `signedRemap(v, amplitude)` | signed `v` to 0..1, zero at 0.5, for a diverging map |
-    | `hsv2rgb(c)` | for an angle: phase, orientation, winding. Hue isn't perceptually ordered, so a poor choice for a plain scalar |
+    | `hsv2rgb(c)` | good for an angle (phase, orientation, winding). A poor choice for a scalar, because hues have no natural order |
     | `isoline(v, spacing, grad, width_px)` | 1 on the isolines of `v`, constant pixel width |
 
     ```glsl
@@ -235,7 +235,7 @@ Here are the current existing functions, and small examples, that you can includ
 
 === "complex.glsl"
 
-    Complex arithmetic on `vec2` (x = real, y = imaginary), and domain colouring, the standard way to put an entire complex function on one picture. Includes `<colormap.glsl>` for `hsv2rgb`, so its names are in scope here too.
+    Complex arithmetic on `vec2` (x = real, y = imaginary), and domain colouring, the standard way to show a whole complex function in one picture. It includes `<colormap.glsl>`, so you can use those functions too.
 
     | Function | |
     | --- | --- |
@@ -259,16 +259,13 @@ Here are the current existing functions, and small examples, that you can includ
     }
     ```
 
-
-    ```
-
 === "plot.glsl"
 
-    Curves, grids and frames in **data** coordinates, at widths that stay in pixels however the two axes are scaled. This is what the [plot primitives](../../plots/board) draw with, and what their `views/<name>.glsl` files include; it reads the shader's own rectangular view as `iWorld()`, and both pixel sizes as `iPixelXY()`.
+    Curves, grids and frames in **data** coordinates, with widths in pixels whatever the scale of the axes. The [plot primitives](../../plots/board) and their `views/<name>.glsl` files use it. `iWorld()` is the position in the view of the shader, and `iPixelXY()` the size of a pixel on each axis.
 
     | Function | |
     | --- | --- |
-    | `sdGraph(p, fx, dfx, px)` | signed distance in pixels to the graph `y = f(x)`, its slope term keeping a steep curve from drawing thicker than a flat one |
+    | `sdGraph(p, fx, dfx, px)` | signed distance in pixels to the graph `y = f(x)`. It uses the slope `dfx`, so that steep parts are not thicker than flat ones |
     | `stroke(d_px, width_px)` | 1 inside a stroke of that width, antialiased |
     | `dashMask(p, vec2(mark, gap), px)` | a dash pattern along x, in pixels |
     | `gridAxis(v, step, pxv, width_px)` | lines every `step` data units, one axis |
@@ -277,10 +274,10 @@ Here are the current existing functions, and small examples, that you can includ
     | `frameMask(p, lo, hi, px, width_px)` | a border just inside the data rectangle |
     | `dataAt(tex, span, x)` / `dataSlope(tex, span, x)` | a curve uploaded as a 1-D texture of values over `span`, and its slope |
     | `inSpan(x, span, pxx)` | 1 inside the interval the data covers |
-    | `revealMask(x, span, u, pxx)` | drawn on from left to right as `u` goes 0 → 1 |
-    | `Ink` / `inkClear()` / `inkOver(k, col, a)` / `inkResolve(k)` | coverage accumulator: a plot is blitted over the slide, so it stacks ink instead of painting a background. What goes in first stays on top |
+    | `revealMask(x, span, u, pxx)` | draws the curve from left to right as `u` goes 0 → 1 |
+    | `Ink` / `inkClear()` / `inkOver(k, col, a)` / `inkResolve(k)` | combines several colors with transparency, because a plot is drawn over the slide without a background. The first one you add stays on top |
 
-    A curve of its own, over whatever else the slide holds:
+    A single curve, drawn over the rest of the slide:
 
     ```glsl
     #include <plot.glsl>
@@ -302,7 +299,7 @@ Here are the current existing functions, and small examples, that you can includ
 
 === "slide.glsl"
 
-    Sugar over the `TimeObject` uniforms and keyframe `#define`s from the [basics](../basics#following-the-talk) page, so a shader can stage itself against the talk without writing any of it by hand.
+    Shortcuts for the `TimeObject` uniforms of the [basics](../basics#following-the-talk) page and for keyframes, to make a shader follow the steps of the talk.
 
     | Function | |
     | --- | --- |
@@ -310,10 +307,10 @@ Here are the current existing functions, and small examples, that you can includ
     | `fadeOut(seconds)` | 1→0 |
     | `pulse(attack, release)` | rises then falls |
     | `fadeInAt(kf, seconds)` / `fadeInAtSmooth(kf, seconds)` | 0 before a keyframe, then ramps |
-    | `onceAt(kf)` | hard 0/1 switch at a keyframe |
+    | `onceAt(kf)` | goes from 0 to 1 at a keyframe, with no transition |
     | `betweenKeyframes(from_kf, to_kf)` | 1 only between two keyframes |
     | `stageAfter(kf, count)` / `stageAfterSmooth(kf, count, seconds)` | staged reveal, `count` steps |
-    | `slideAlpha()` | the deck's own intro/outro, eased |
+    | `slideAlpha()` | smooth fade that follows the intro and outro of the shader |
     | `shaderTime()` | seconds since this shader appeared (does not reset per slide) |
 
     ```glsl
@@ -327,7 +324,7 @@ Here are the current existing functions, and small examples, that you can includ
     }
     ```
 
-    `reveal` here is a deck keyframe name, baked in as a `#define`.
+    Here `reveal` is the name of a keyframe of the deck. Slope adds it to the shader as a `#define`.
 
 !!! info "Include path resolution"
-    `#include`d files resolve against the including file first, then the project data path, then this stdlib (`Options::ShaderPath`, the `src/shaders/` directory, configurable via the `SLOPE_SHADER_PATH` cmake cache variable, installed under `share/slope/shaders` too).
+    Slope looks for an `#include`d file next to the file that includes it, then in the project data path, then in this library. The library is in `Options::ShaderPath`, by default the `src/shaders/` directory, also installed under `share/slope/shaders`. You can change it with the `SLOPE_SHADER_PATH` cmake cache variable.

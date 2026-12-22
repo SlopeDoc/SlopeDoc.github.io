@@ -8,13 +8,13 @@ While you can build all your slides in pure C++, you have to recompile each time
 This can be frustrating for simple slide creation like text, math and images. To avoid this, you can instead build your presentation
 fully interactively without having to recompile most of the time.
 
-The deck system splits a presentation in three, by how often you edit each part:
+A deck presentation has three parts, split by how often you edit them:
 
-- **composition** (which content, on which slide, at which position) lives in a `deck.yaml` file, **hot-reloaded** while the presentation runs;
-- **what it animates on** lives next to it: [tunable parameters](../../live/params) for the constants, [Lua snippets](../../live/snippets) for the logic, both re-read on save;
-- **computation** (meshes, solves, simulation steps) stays in C++ and is exposed to the deck by *registering objects*.
+- **composition** (which content, on which slide, at which position) is in a `deck.yaml` file, **hot-reloaded** while the presentation runs;
+- **animation** settings are next to it, in [tunable parameters](../../live/params) for the constants and [Lua snippets](../../live/snippets) for the logic. Both are reloaded when you save;
+- **computation** (meshes, solvers, simulation steps) stays in C++. You *register objects* to make them available in the deck.
 
-Only the last costs a rebuild. Editing the deck, a snippet, a latex definition or a saved camera takes effect on the next frame.
+Only the last part needs a rebuild. If you edit the deck, a snippet, a latex definition or a saved camera, you see the change on the next frame.
 
 ### A minimal deck project
 
@@ -36,7 +36,7 @@ int main(int argc, char** argv) {
 }
 ```
 
-with next to it a `deck.yaml`:
+and next to it, a `deck.yaml`:
 
 ```yaml
 slides:
@@ -48,10 +48,11 @@ slides:
       - title: A mesh, from C++
       - object: spot
       - step
-      - load: my_key        # content from the latex definitions file
+      - latex: the cow is called Spot
+        at: spot_name       # a label, to drag it with the mouse
 ```
 
-`init` also loads a latex definitions file (see [dynamic latex](../../Primitives/Latex/dynamic)) and a latex preamble, both hot-reloaded too. Their paths are given at the top of the deck with the `latex:` and `commands:` keys. Without them, the project's `latex.json` and `commands.tex` are used if they exist. `snippets:` names the [Lua files](../../live/snippets) the deck animates with, one or several.
+`init` also loads a latex definitions file (see [dynamic latex](../../Primitives/Latex/dynamic), only useful in pure C++) and a latex preamble, and hot-reloads both. Give their paths at the top of the deck with the `latex:` and `commands:` keys. Without these keys, slope uses the project's `latex.json` and `commands.tex` if they exist. `snippets:` gives the [Lua file or files](../../live/snippets) used by the deck.
 
 ```yaml
 latex: my_definitions.json
@@ -61,9 +62,8 @@ slides:
   - ...
 ```
 
- `preamble:` is latex written
-straight in the deck, a string or a list of lines, added on top of
-`commands.tex` and hot-reloaded with everything else.
+You can also write latex preamble lines directly in the deck with `preamble:`, as a string or a
+list of lines. They are added to those of `commands.tex`, and hot-reloaded too.
 
 ```yaml
 preamble:
@@ -72,7 +72,7 @@ preamble:
 
 ### Deck settings
 
-`config:` sets the values used in all frames (like title size, etc...). 
+`config:` sets the values used in all frames, like the title size.
 
 ```yaml
 config:
@@ -89,12 +89,12 @@ config:
 
 | File | Effect when edited |
 | --- | --- |
-| `deck.yaml` | slides are recomposed in place |
-| `preamble:` or `config:` in the deck | the same, formulas recompiled if the preamble moved |
-| latex definitions file | edited entries are recompiled, and the slides recomposed |
+| `deck.yaml` | the slides are recomposed in place |
+| `preamble:` or `config:` in the deck | the same, and formulas are recompiled if the preamble changed |
+| latex definitions file | edited entries are recompiled, and the slides are recomposed |
 | latex preamble file | every formula is recompiled |
 | saved camera views | the view is reloaded |
 | `views/params.json` | [tunable parameters](../../live/params) are updated |
-| a [snippet](../../live/snippets) file | the sections are re-read, and the next frame animates with them |
+| a [snippet](../../live/snippets) file | the snippets are reloaded, and used from the next frame |
 
 Next: the full [deck format](../deck_format), and [registering C++ objects](../objects).

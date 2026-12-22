@@ -4,9 +4,9 @@ title: Automatic transitions
 
 Slope handles automatically fade in/fade out, and primitive displacement between slides.
 
-To do so, there is a distinction between a Primitive, which is a unique object, and a Primitive placed in a slide.
+A primitive is one object, and it can be placed on several slides.
 
-The difference being that if a primitive is present in a slide at a given location, and in the next slide at another location, the transition will be generated between the two:
+If a primitive is at one position on a slide, and at another position on the next slide, slope animates the move between the two:
 
 ```c++
     auto text = Title("follow me");
@@ -14,7 +14,7 @@ The difference being that if a primitive is present in a slide at a given locati
     show << inNextFrame << text->at(BOTTOM); // text will slide from top to bot
 
 ```
-In this example the title is duplicated by ```inNextFrame``` but when you reinsert it, the new location overrides the old one.
+Here ```inNextFrame``` keeps the title on the next slide. When you add it again, the new position replaces the old one.
 
 
 <video width="100%" autoplay loop muted>

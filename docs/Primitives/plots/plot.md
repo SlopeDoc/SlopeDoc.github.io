@@ -19,34 +19,34 @@ show << Plot::Add("sine", "fig", [](scalar x){ return std::sin(x); });
     Plot::FromSnippet("lua", fig, "profile");             // a Lua section
     ```
 
-A callable and a [Lua section](../../../live/snippets) are sampled over the
-board's x range (possibly time-dependent). A csv is re-read when it is saved, so a figure updates while the experiment
-runs.
+C++ and [Lua](../../../live/snippets) functions are sampled over the x range of the
+board, and can change over time. A csv file is reloaded when it is saved, so a figure can
+update while your experiment runs.
 
 
 
-## What it publishes
+## Settings
 
 | Setting | | Default |
 | --- | --- | --- |
-| `sine/color` | the ink | next in the board's palette |
+| `sine/color` | color of the curve | next in the board's palette |
 | `sine/width` | stroke width in pixels | 3 |
 | `sine/reveal` | how much of it is drawn, 0 to 1 | 1 |
 
 
 
-`caption` is what a [legend](../board#the-legend) calls the curve when its name
-is not what a reader wants.
+`caption` is the text shown in the [legend](../board#the-legend). By default, it is the
+name of the curve.
 
 ## Its shader
 
-A curve's fragment program is written to `views/<name>.glsl` the first time it
-is shown, and drawn from there, see [the board's
-page](../board#the-shader-is-a-file-you-edit). It gets its samples as `samples`
-with the `span` they cover, plus `color`, `line_width` and `reveal`.
+The first time a curve is shown, slope writes its shader to `views/<name>.glsl`, a file you
+can edit, see [the board page](../board#the-shader-is-a-file-you-edit). Its uniforms are
+`samples` (the values of the curve), `span` (the x interval they cover), `color`,
+`line_width` and `reveal`.
 
-`#include <plot.glsl>` carries what a curve in data coordinates needs, see the
-[shader stdlib](../../Shader/stdlib). Example for a dashed curve:
+`#include <plot.glsl>` gives you functions to draw curves in data coordinates, see the
+[shader stdlib](../../Shader/stdlib). For example, a dashed curve:
 
 ```glsl
 #include <plot.glsl>
@@ -77,6 +77,6 @@ void main() {
   caption: $\sin x$
 ```
 
-A formula is a function snippet. `data:` is a csv of two
-columns, `points:` a list of `[x, y]`, `values:` a list of numbers over an
-optional `span: [min, max]`.
+To plot a formula, write it as a snippet function and use `snippet:`. `data:` is a csv file
+with two columns, `points:` is a list of `[x, y]`, and `values:` is a list of numbers over
+an optional `span: [min, max]`.

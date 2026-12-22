@@ -11,7 +11,7 @@ state of the camera, by pressing ```C```, under a key name (must be unique), whi
 ### Builder
 
 ??? note "```CameraView::Add(std::string key, bool flyTo = false)```"
-    Pretty transitions between cameras is possible using the FlyTo options:
+    With `flyTo`, the camera flies smoothly to the new view.
 
 
 ## Deck format
@@ -21,5 +21,5 @@ state of the camera, by pressing ```C```, under a key name (must be unique), whi
   fly: true             # fly to it instead of cutting (default: false)
 ```
 
-A `camera:` item takes no placement, it moves the viewpoint rather than putting
-anything on the slide.
+A `camera:` item takes no placement. It moves the camera and draws nothing
+on the slide.

@@ -8,7 +8,7 @@ The simplest way to place a screen primitive in a slide is through absolute plac
     show << Image::Add("dog.png")->at(0.5,0.2); 
 ```
 
-For common positions, many wrappers exist:
+There are shortcuts for common positions:
 
 ```c++
     show << Title("absolute")->at(TOP); // also exist with CENTER and BOTTOM

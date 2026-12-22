@@ -8,14 +8,14 @@ title: World planes
 show << Formula::Add("\\mathbf{n}")->onPlane("wall");
 ```
 
-The name works like a [persistent label](../persistant_placement), except that it names a transform rather than a screen position: press ```T``` to place the plane with the gizmos.
+The name works like a [persistent label](../persistant_placement), but for a plane in the scene instead of a position on the screen. Press ```T``` to place the plane with the gizmos.
 
 ### Explicit construction
 
-You can also give the plane parameters yourself, as an origin, an in-plane direction and a normal:
+You can also define the plane yourself, with an origin, a direction in the plane and a normal:
 
 !!! note "```onPlane(const vec& origin,const vec& u,const vec& normal,scalar alpha = 1)```"
-    The item is as wide as ```u``` is long, and its height follows from its own aspect ratio.
+    The width of the item is the length of ```u```. Its proportions are kept.
 
 ```cpp
 show << fig->onPlane(vec(0,0,0), vec(0.6,0,0), vec(0,0,1));
@@ -23,7 +23,7 @@ show << fig->onPlane(vec(0,0,0), vec(0.6,0,0), vec(0,0,1));
 
 ## Deck format
 
-`on:` is the deck form of both.
+In a deck, use `on:` for both.
 
 ```yaml
 - image: chart.png
@@ -33,10 +33,10 @@ show << fig->onPlane(vec(0,0,0), vec(0.6,0,0), vec(0,0,1));
   on: {origin: p, u: e1, normal: nor}
 ```
 
-In the second form each of the three is either three numbers, or the name of a [snippet variable](../../live/snippets) re-read every frame. 
+In the second form, `origin`, `u` and `normal` are each three numbers, or the name of a [snippet variable](../../live/snippets), read every frame.
 
 !!! warning "`on:` takes no other placement"
-    The item lives in the scene, so there is no screen position left to set: `at:`, `follow:` and `below:`/`above:`/`right_of:`/`left_of:` are refused next to it.
+    The item is in the scene, so it has no position on the screen. You cannot combine `on:` with `at:`, `follow:`, `below:`, `above:`, `right_of:` or `left_of:`.
 
 <!-- <video src="../../static/world_planes.mp4" muted autoplay loop controls width="100%" >
 </video> -->

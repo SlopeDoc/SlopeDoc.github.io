@@ -6,15 +6,15 @@ title: In-app editor
 
 Everything slope hot-reloads is a text file, and `E` opens an editor on those
 files inside the running presentation. You can correct a shader, retype a line of
-pseudocode or add a slide to the deck, wtithout a text-editor.
+pseudocode or add a slide to the deck, without a text editor.
 
-The list on the left is every watched file: the deck, the latex definitions and
+The list on the left shows every hot-reloaded file, that is the deck, the latex definitions and
 preamble, [Lua snippets](../snippets), [shader](../../Primitives/Shader/basics)
 sources and their includes, and the files shown as
 [code or pseudocode](../../Primitives/code).
 
-The editor only writes to disk. The same file watch used for an external editor
-reads the change on the next frame, so saving is what reloads.
+Your changes appear when you save the file, on the next frame, exactly as with an
+external editor.
 
 ### Keys
 
@@ -29,15 +29,15 @@ reads the change on the next frame, so saving is what reloads.
 | `Ctrl` + `N` | type a label name that no item uses yet, for a new `at:` or `id:` |
 | `Escape` | leave the text field, then close the window |
 
-The `size` slider scales the editor font. Syntax highlighting is the one a
-[code primitive](../../Primitives/code#languages) uses, and covers the same languages.
+The `size` slider scales the editor font. Syntax highlighting works for the same
+languages as the [code primitive](../../Primitives/code#languages).
 Long lines wrap.
 
 ### Finding a frame
 
-The editor opens the deck on the frame currently shown. Below the file list, a yaml
-file shows its frames by their title. Clicking one moves the editor to that line,
-and the presentation to that frame.
+The editor opens the deck at the frame currently shown. For a yaml file, the titles of
+the frames are listed below the file list. Click one to go to that frame, both in the
+editor and in the presentation.
 
 ### Documentation
 
@@ -47,6 +47,6 @@ filter to find a key.
 
 ### Files that do not exist yet
 
-A file a deck names but that does not exist is shown greyed out in the list, with
-a **Create file** button. Write `shader: new.glsl` in the deck, then create the
+If the deck names a file that does not exist, the list shows it in grey, with a
+**Create file** button. Write `shader: new.glsl` in the deck, then create the
 file from the list.
