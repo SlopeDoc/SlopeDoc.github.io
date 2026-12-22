@@ -41,6 +41,7 @@ markdown_extensions:
 
 hooks:
   - hooks/review.py
+  - hooks/slope_tag.py
 
 extra_javascript:
   - javascripts/katex.js

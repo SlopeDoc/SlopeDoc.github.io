@@ -29,7 +29,7 @@ Slope is designed to be easily integrated on top of any cmake project in order t
     FetchContent_Declare(
       slope
       GIT_REPOSITORY https://github.com/baptiste-genest/slope.git
-      GIT_TAG v0.2.2
+      GIT_TAG {{ slope_tag }}
     )
     FetchContent_MakeAvailable(slope)
     ```
