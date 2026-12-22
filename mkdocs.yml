@@ -58,14 +58,15 @@ nav:
   - index.md
   - cmake.md
   - options.md
-  - C++ Workflow:
-    - workflow/slide.md
-    - workflow/transitions.md
-    - tutorial.md
   - Interactive deck system:
     - deck/getting_started.md
     - deck/deck_format.md
     - deck/objects.md
+  - C++ Workflow:
+    - workflow/slide.md
+    - workflow/transitions.md
+    - tutorial.md
+  - deck/python.md
   - Live authoring:
     - live/params.md
     - live/snippets.md
