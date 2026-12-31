@@ -80,7 +80,6 @@ nav:
       - Primitives/images.md
       - Primitives/video.md
       - Primitives/shapes.md
-      - Primitives/stacks.md
       - Primitives/code.md
       - Plots:
         - Primitives/plots/board.md
