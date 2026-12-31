@@ -11,6 +11,7 @@ theme:
   features:
     - navigation.instant.preview
     - navigation.top
+    - navigation.footer
     - content.code.select
     - content.code.copy
   palette:
@@ -42,6 +43,7 @@ markdown_extensions:
 hooks:
   - hooks/review.py
   - hooks/slope_tag.py
+  - hooks/code_colors.py
 
 extra_javascript:
   - javascripts/katex.js
@@ -53,6 +55,7 @@ extra_css:
   - https://unpkg.com/katex@0/dist/katex.min.css
     #  - stylesheets/no-collapse.css
   - stylesheets/typography.css
+  - stylesheets/blocks.css
   - stylesheets/header.css
 
 nav:
