@@ -14,7 +14,7 @@ state of the camera, by pressing ```C```, under a key name (must be unique), whi
   in: left              # the camera of a viewport instead of the full scene
 ```
 
-<video src="../../static/save_cam.mp4" muted autoplay loop controls width="100%" >
+<video src="../../static/save_cam.mp4" muted autoplay loop width="100%" >
 </video>
 
 A `camera:` item takes no placement. It moves the camera and draws nothing

@@ -4,7 +4,7 @@ title: Shapes & arrows
 
 To show how things are connected, link them with arrows and put them in boxes!
 
-<video src="../../static/box_arrows.mp4" muted autoplay loop controls width="100%" >
+<video src="../../static/box_arrows.mp4" muted autoplay loop width="100%" >
 </video>
 
 ```yaml title="deck.yaml"

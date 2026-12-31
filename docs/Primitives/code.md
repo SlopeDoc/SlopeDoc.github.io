@@ -6,7 +6,7 @@ If you are doing computer science, algorithms and code are very often something 
 You can put a source file on a slide, syntax highlighted, and walk through it
 line by line.
 
-<video src="../../static/code.mp4" muted autoplay loop controls width="100%" >
+<video src="../../static/code.mp4" muted autoplay loop width="100%" >
 </video>
 
 ```yaml title="deck.yaml"
@@ -119,7 +119,7 @@ code->style.font_scale   = 2.0f;
 deck.registerObject("newton", code);
 ```
 
-| Field | |
+| Field | Meaning |
 | --- | --- |
 | `font` | any ttf file. By default `Options::CodeFont` if it is set, otherwise the monospace font of polyscope |
 | `font_scale` | font size, multiplied by the scale of the item on the slide (default 2.2) |

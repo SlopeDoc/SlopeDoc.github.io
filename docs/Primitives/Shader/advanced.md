@@ -178,7 +178,7 @@ CPU reads it back (only four bytes) to scale the colors.
 
 === "main.cpp"
 
-    ```c++ title="main.cpp"
+    ```c++
     #include "slope.h"
     #include <vector>
     #include <cmath>
@@ -241,7 +241,7 @@ CPU reads it back (only four bytes) to scale the colors.
 
 === "deck.yaml"
 
-    ```yaml title="deck.yaml"
+    ```yaml
     slides:
       - frame:
           - object: sim      # producer first
@@ -251,7 +251,7 @@ CPU reads it back (only four bytes) to scale the colors.
 
 === "sim.frag"
 
-    ```glsl title="sim.frag"
+    ```glsl
     // one texel = one particle : rg = position, ba = velocity
     uniform sampler2D state;    // this shader's previous frame
     uniform sampler2D field;    // the CPU field
@@ -296,7 +296,7 @@ CPU reads it back (only four bytes) to scale the colors.
 
 === "view.frag"
 
-    ```glsl title="view.frag"
+    ```glsl
     #include <colormap.glsl>
 
     layout(std430, binding = 0) buffer Density { uint density[]; };

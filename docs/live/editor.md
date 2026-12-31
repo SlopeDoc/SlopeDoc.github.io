@@ -2,7 +2,7 @@
 title: In-app editor
 ---
 
-<video src="../../static/live_editor.mp4" muted autoplay loop controls playsinline width="100%"></video>
+<video src="../../static/live_editor.mp4" muted autoplay loop playsinline width="100%"></video>
 
 ## Editing a file without changing window
 

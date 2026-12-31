@@ -65,5 +65,5 @@ The same objects can be created in C++, for instance to give them an [updater](.
 ??? note "```SnippetCurve::Add(const std::string& fn,int resolution = 200)```, also taking a ```Spec```"
     The ```Spec``` has the same fields as the deck format, as for a surface.
 
-<!-- <video src="../../static/snippet_objects.mp4" muted autoplay loop controls width="100%" >
+<!-- <video src="../../static/snippet_objects.mp4" muted autoplay loop width="100%" >
 </video> -->

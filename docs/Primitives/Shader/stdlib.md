@@ -8,7 +8,7 @@ Here are the files you can include in your shaders, with their functions and sma
 
 === "camera.glsl"
 
-    | Function | |
+    | Function | Meaning |
     | --- | --- |
     | `lookAtRay(ro, target, lens, out rd)` | ray through this pixel for a camera at `ro` looking at `target` |
     | `orbitRayAt(orbit, radius, target, out ro, out rd)` | camera on a sphere around `target`, `orbit` = (yaw, pitch) in 0..1 |
@@ -73,7 +73,7 @@ Here are the files you can include in your shaders, with their functions and sma
 
     **2D**
 
-    | Function | |
+    | Function | Meaning |
     | --- | --- |
     | `sdCircle(p, r)` | |
     | `sdBox2(p, half_size)` | |
@@ -86,7 +86,7 @@ Here are the files you can include in your shaders, with their functions and sma
 
     **3D**
 
-    | Function | |
+    | Function | Meaning |
     | --- | --- |
     | `sdSphere(p, r)` | |
     | `sdPlane(p, n, h)` | |
@@ -101,7 +101,7 @@ Here are the files you can include in your shaders, with their functions and sma
 
     **Combining**
 
-    | Function | |
+    | Function | Meaning |
     | --- | --- |
     | `opUnion(a, b)` / `opIntersect(a, b)` / `opSubtract(a, b)` | `b` minus `a` |
     | `opSmoothUnion(a, b, k)` / `opSmoothIntersect(a, b, k)` / `opSmoothSubtract(a, b, k)` | filleted by `k` |
@@ -110,7 +110,7 @@ Here are the files you can include in your shaders, with their functions and sma
 
     **Domain**
 
-    | Function | |
+    | Function | Meaning |
     | --- | --- |
     | `opRepeat(p, c)` / `opRepeat2(p, c)` | tile space with period `c` |
     | `opMirrorX(p)` | mirror across x = 0 |
@@ -170,7 +170,7 @@ Here are the files you can include in your shaders, with their functions and sma
 
     Sphere tracing of an SDF, and functions to shade the result. If you include this file, your shader must define `sceneSDF(vec3 p)`, otherwise it does not link, even if you use none of these functions.
 
-    | Function | |
+    | Function | Meaning |
     | --- | --- |
     | `marchScene(ro, rd, out pos)` | walks the ray to the surface; returns whether it hit |
     | `marchDistance(ro, rd)` | distance along the ray, or `MARCH_MAX_DIST` if it escaped |
@@ -187,7 +187,7 @@ Here are the files you can include in your shaders, with their functions and sma
 
     Noise computed from a hash, with no textures and no seeds. The same input always gives the same output, so you can safely use it in a shader that reads its previous frame.
 
-    | Function | |
+    | Function | Meaning |
     | --- | --- |
     | `hash11(p)` / `hash12(p)` / `hash13(p)` | scalar hash, float/vec2/vec3 input |
     | `hash22(p)` / `hash33(p)` | vec2/vec3 hash |
@@ -213,7 +213,7 @@ Here are the files you can include in your shaders, with their functions and sma
 
     Scientific color maps, for `t` in 0..1. The sequential ones are perceptually uniform, which means that equal steps in `t` look like equal steps in brightness. This is not true of a simple rainbow.
 
-    | Function | |
+    | Function | Meaning |
     | --- | --- |
     | `viridis(t)` / `magma(t)` / `inferno(t)` / `plasma(t)` / `turbo(t)` | perceptually uniform sequential maps (except turbo) |
     | `grayscale(t)` | |
@@ -237,7 +237,7 @@ Here are the files you can include in your shaders, with their functions and sma
 
     Complex arithmetic on `vec2` (x = real, y = imaginary), and domain coloring, the standard way to show a whole complex function in one picture. It includes `<colormap.glsl>`, so you can use those functions too.
 
-    | Function | |
+    | Function | Meaning |
     | --- | --- |
     | `cadd` / `csub` / `cmul` / `cdiv` / `cinv` / `cconj` | arithmetic |
     | `carg(a)` / `cabs(a)` | argument, modulus |
@@ -263,7 +263,7 @@ Here are the files you can include in your shaders, with their functions and sma
 
     Curves, grids and frames in **data** coordinates, with widths in pixels whatever the scale of the axes. The [plot primitives](../../plots/board) and their `views/<name>.glsl` files use it. `iWorld()` is the position in the view of the shader, and `iPixelXY()` the size of a pixel on each axis.
 
-    | Function | |
+    | Function | Meaning |
     | --- | --- |
     | `sdGraph(p, fx, dfx, px)` | signed distance in pixels to the graph `y = f(x)`. It uses the slope `dfx`, so that steep parts are not thicker than flat ones |
     | `stroke(d_px, width_px)` | 1 inside a stroke of that width, antialiased |
@@ -301,7 +301,7 @@ Here are the files you can include in your shaders, with their functions and sma
 
     Shortcuts for the `TimeObject` uniforms of the [basics](../basics#following-the-talk) page and for keyframes, to make a shader follow the steps of the talk.
 
-    | Function | |
+    | Function | Meaning |
     | --- | --- |
     | `fadeIn(seconds)` / `fadeInSmooth(seconds)` | 0→1 over the first `seconds` of the slide |
     | `fadeOut(seconds)` | 1→0 |

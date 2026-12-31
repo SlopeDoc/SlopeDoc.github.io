@@ -1,7 +1,7 @@
 ---
 title: Interacting with the 3D scene
 ---
-<video src="../../../static/shader_polyscope.mp4" muted autoplay loop controls width="100%" >
+<video src="../../../static/shader_polyscope.mp4" muted autoplay loop width="100%" >
 </video>
 
 Shaders are rendered on top of polyscope. But you can make the two work together!

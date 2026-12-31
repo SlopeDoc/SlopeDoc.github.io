@@ -2,7 +2,7 @@
 title: Getting started & Good practices
 ---
 
-<video src="../../static/live_deck.mp4" muted autoplay loop controls playsinline width="100%"></video>
+<video src="../../static/live_deck.mp4" muted autoplay loop playsinline width="100%"></video>
 
 ## The deck system
 
@@ -22,7 +22,7 @@ Only C++ code needs a rebuild. If you edit the deck, a snippet, a latex definiti
 
 === "main.cpp"
 
-    ```c++ title="main.cpp"
+    ```c++
     #include "slope.h"
 
     using namespace slope;
@@ -47,7 +47,7 @@ Only C++ code needs a rebuild. If you edit the deck, a snippet, a latex definiti
 
 === "deck.yaml"
 
-    ```yaml title="deck.yaml"
+    ```yaml
     snippets: snippets.lua
     slides:
       - frame:
@@ -69,7 +69,7 @@ Only C++ code needs a rebuild. If you edit the deck, a snippet, a latex definiti
 
 === "snippets.lua"
 
-    ```lua title="snippets.lua"
+    ```lua
     --- shape
     local a = param("spot/flatness", 0.8, 0, 1) * t.sinceKeyframe("flat")
     return function(p)

@@ -64,7 +64,7 @@ Everything you show in slope is a primitive. There are [screen primitives](Primi
 ```
 
 At this point, you should get this:
-<video src="../static/tuto1.mp4" muted autoplay loop controls width="100%" >
+<video src="../static/tuto1.mp4" muted autoplay loop width="100%" >
 </video>
 
 Move the camera as usual in polyscope, then press ```c``` to save the view. Here we save it as ```view1``` and add it to the slide:
@@ -88,7 +88,7 @@ Now let's add text, by editing the latex source file, here ```text.json```:
 
 The text and its width are hot-reloaded from the json file. You can also move and scale the text with the mouse, because we loaded it with a [(persistent) anchor](../placement/placement).
 
-<video src="../static/tuto2.mp4" muted autoplay loop controls width="100%" >
+<video src="../static/tuto2.mp4" muted autoplay loop width="100%" >
 </video>
 
 ## Animations and screen space tracking
@@ -139,7 +139,7 @@ A simple but powerful idea is to update the scalar values and the mesh in the sa
     show << tide_plot;
 ```
 
-<video src="../static/tuto3.mp4" muted autoplay loop controls width="100%" >
+<video src="../static/tuto3.mp4" muted autoplay loop width="100%" >
 </video>
 
 Pretty simple, right?

@@ -4,7 +4,7 @@ title: Polyscope Quantities
 
 The most appealing feature of polyscope is arguably being able to visualize all kinds of fields (of scalars or vectors).
 
-<video src="../../static/quantities.mp4" muted autoplay loop controls width="100%" >
+<video src="../../static/quantities.mp4" muted autoplay loop width="100%" >
 </video>
 
 During a presentation, you often want to show a quantity after the primitive it belongs to. Add it as usual in polyscope, then [register](../../deck/objects) it as its own object:

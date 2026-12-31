@@ -2,7 +2,7 @@
 title: Lua snippets
 ---
 
-<video src="../../static/live_snippets.mp4" muted autoplay loop controls playsinline width="100%"></video>
+<video src="../../static/live_snippets.mp4" muted autoplay loop playsinline width="100%"></video>
 
 Suppose that you want to plot a scalar field, but what should it look like? $\sin(xyz)$? $\cos(x)\cos(y)\cos(z)$? I don't know! But if you have to recompile at each guess, that's where crafting slides takes long. So instead, use snippets!
 

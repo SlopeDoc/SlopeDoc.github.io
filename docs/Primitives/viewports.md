@@ -9,7 +9,7 @@ To do so, place your 3D objects in viewports. A viewport is a part of the slide 
 
 === "Video"
 
-    <video src="../../static/viewports.mp4" muted autoplay loop controls width="100%" >
+    <video src="../../static/viewports.mp4" muted autoplay loop width="100%" >
     </video>
 
 === "Live slides"
@@ -36,7 +36,7 @@ A viewport is placed at the [label](../../placement/placement) that has its name
 
 `in:` works on every 3D object, and on `object:` items too:
 
-| | The object is shown in |
+| In the deck | The object is shown in |
 | --- | --- |
 | no `in:` | the full scene |
 | `in: left` | the viewport `left` |
@@ -118,7 +118,7 @@ For a parameter or a snippet variable `tip`, write `follow: detail.tip`.
 
 Write a `- viewport:` item only if you want to change one of these settings:
 
-| Key | | Default |
+| Key | Meaning | Default |
 | --- | --- | --- |
 | `at` | a label, or `[x, y]` | the label that has its name |
 | `resolution` | size in pixels, only with `at: [x, y]`. The slide is 1080 pixels high | [864, 756] |

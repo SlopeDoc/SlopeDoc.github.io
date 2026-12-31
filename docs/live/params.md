@@ -2,25 +2,25 @@
 title: Tunable parameters
 ---
 
-<video src="../../static/live_tuner.mp4" muted autoplay loop controls playsinline width="100%"></video>
+<video src="../../static/live_tuner.mp4" muted autoplay loop playsinline width="100%"></video>
 
 Where should this point be? Which method looks better? Which color? No need to guess and rebuild, tune it live!
 
 === "main.cpp"
 
-    ```c++ title="main.cpp"
+    ```c++
     --8<-- "demos/live/tuner/main.cpp"
     ```
 
 === "snippets.lua"
 
-    ```lua title="snippets.lua"
+    ```lua
     --8<-- "demos/live/tuner/snippets.lua"
     ```
 
 === "deck.yaml"
 
-    ```yaml title="deck.yaml"
+    ```yaml
     --8<-- "demos/live/tuner/deck.yaml"
     ```
 
@@ -106,7 +106,7 @@ deck.registerObject("restart", ImGuiWidgets::Add([]() {
 
 ## Changing a value from code
 
-| | |
+| Function | Effect |
 | --- | --- |
 | `radius.set(0.4)`, `Params::write("radius", 0.4)` | sets the value, within its bounds. It is never saved |
 | `Params::drive(name, value)` | the same, with a json value |

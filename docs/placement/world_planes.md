@@ -21,5 +21,5 @@ You can also define the plane yourself, with an origin, a direction in the plane
 
 For `onPlane`, see [pure C++](../../workflow/primitives#world-planes).
 
-<!-- <video src="../../static/world_planes.mp4" muted autoplay loop controls width="100%" >
+<!-- <video src="../../static/world_planes.mp4" muted autoplay loop width="100%" >
 </video> -->

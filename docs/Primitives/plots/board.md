@@ -4,7 +4,7 @@ title: Board
 
 When talking about math, it's hard to dodge function plots, when talking about results it's hard to dodge curves, so write them on a board!
 
-<video src="../../../static/board.mp4" muted autoplay loop controls width="100%" >
+<video src="../../../static/board.mp4" muted autoplay loop width="100%" >
 </video>
 
 ```lua title="snippets.lua"
@@ -25,7 +25,7 @@ return function(x) return math.sin(x) end
   corner: bottom_left
 ```
 
-| Primitive | |
+| Primitive | What it draws |
 | --- | --- |
 | `Board` | the frame: background, data rectangle, grid, axes, tick labels. No data of its own |
 | [`Plot`](../plot) | one curve, drawn in the rectangle of the board it names |
@@ -41,7 +41,7 @@ with `board:`. By default, it is the last board declared above it.
 
 All the settings of a board start with its name:
 
-| Setting | | Default |
+| Setting | Meaning | Default |
 | --- | --- | --- |
 | `fig/xrange` `fig/yrange` | the data interval across and up | (-1, 1) |
 | `fig/xscale` `fig/yscale` | `linear` or `log` | linear |
@@ -80,7 +80,7 @@ snippet that controls `fig/xrange`.
 You can set each setting of a board, a curve or a legend in three ways. The first one in
 this table has priority:
 
-| | |
+| Where you set it | Effect |
 | --- | --- |
 | a [snippet](../../../live/snippets) with that name | the snippet controls the value |
 | a deck key, or `settings.set` from C++ | the value is fixed, and not in the Tuner |
@@ -98,7 +98,7 @@ return vec2(-3.15 + 3.75 * t.sinceKeyframe("zoom"), 3.15)
 declared them. Each one has a sample of its line or mark (its swatch), and its `caption`, or its name
 if it has no caption. The settings start with `fig_legend/`:
 
-| Setting | | Default |
+| Setting | Meaning | Default |
 | --- | --- | --- |
 | `fig_legend/corner` | `top_left` `top_right` `bottom_left` `bottom_right` | top_right |
 | `fig_legend/text_size` | how big the captions are | 0.4 |

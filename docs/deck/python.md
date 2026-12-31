@@ -118,7 +118,7 @@ Names and arguments are the same as in C++.
 Geometry is given as numpy arrays or lists.
 
 
-| Class | |
+| Class | Use |
 | --- | --- |
 | `DeckLoader` | `init`, `registerObject`, `registerPlacer`, `run` |
 | `Mesh`, `PointCloud`, `Point`, `Curve3D`, `CurveNetwork` | geometry, `.pc` for polyscope |

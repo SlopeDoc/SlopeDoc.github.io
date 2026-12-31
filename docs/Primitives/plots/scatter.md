@@ -15,7 +15,7 @@ A simple scatter plot, over a [board](../board):
 
 ## Settings
 
-| Setting | | Default |
+| Setting | Meaning | Default |
 | --- | --- | --- |
 | `s/color` | color of the marks | next in the board's palette |
 | `s/size` | radius of a mark, in pixels | 5 |

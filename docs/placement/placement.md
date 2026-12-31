@@ -13,7 +13,7 @@ Placing primitives on the screen by hand can be tedious, hence, you can instead 
   at: label2              # will move from label1 pos to label2 pos
 ```
 
-<video src="../../static/persistant.mp4" muted autoplay loop controls width="100%" >
+<video src="../../static/persistant.mp4" muted autoplay loop width="100%" >
 </video>
 
 Select a labeled primitive with ```Ctrl+Left Click```, then move it with the mouse and scale it with the mouse wheel. While you drag, light-blue guides help you align its edges and center with the other primitives of the slide. Press ```H``` to center it horizontally and ```V``` to center it vertically.

@@ -30,7 +30,7 @@ update while your experiment runs.
 
 ## Settings
 
-| Setting | | Default |
+| Setting | Meaning | Default |
 | --- | --- | --- |
 | `sine/color` | color of the curve | next in the board's palette |
 | `sine/width` | stroke width in pixels | 3 |

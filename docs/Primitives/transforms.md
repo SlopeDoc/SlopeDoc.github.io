@@ -16,7 +16,7 @@ As for [2D positions](../../placement/placement), give a label to a 3D object to
 Then press ```T``` to move the object with gizmos, and ```Ctrl+S``` to save its transform.
 
 Here is the transition between two slides with different transforms:
-<video src="../../static/guizmos.mp4" muted autoplay loop controls width="100%" >
+<video src="../../static/guizmos.mp4" muted autoplay loop width="100%" >
 </video>
 
 ## Animated transforms

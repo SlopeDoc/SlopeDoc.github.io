@@ -4,7 +4,7 @@ title: Shadows
 
 Shadows are not necessary but it's always a plus and might improve readability!
 
-<video src="../../static/shadows.mp4" muted autoplay loop controls width="100%" >
+<video src="../../static/shadows.mp4" muted autoplay loop width="100%" >
 </video>
 
 ```yaml title="deck.yaml"
@@ -19,7 +19,7 @@ The next slides keep this sun until you add another one.
 
 Press ``A`` to edit the direction and the settings of the sun in the [Tuner](../../live/params), then ``Ctrl+S`` to save them. You can also write the settings in the deck, under `sun:`.
 
-| Setting | | Default |
+| Setting | Meaning | Default |
 | --- | --- | --- |
 | `darkness` | 0 for no shadow, 1 for black shadows | 0.5 |
 | `softness` | blur of the edges, 0 for sharp edges | 1 |
