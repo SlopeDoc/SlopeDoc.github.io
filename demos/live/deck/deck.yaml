@@ -1,0 +1,8 @@
+config:
+  sun: {floor: auto}
+
+slides:
+  - frame:
+      - camera: scene
+      - title: Geodesics
+        at: title

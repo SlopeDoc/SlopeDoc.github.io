@@ -2,6 +2,8 @@
 title: In-app editor
 ---
 
+<video src="../../static/live_editor.mp4" muted autoplay loop controls playsinline width="100%"></video>
+
 ## Editing a file without changing window
 
 Everything slope hot-reloads is a text file, and `E` opens an editor on those

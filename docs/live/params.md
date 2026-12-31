@@ -2,6 +2,8 @@
 title: Tunable parameters
 ---
 
+<video src="../../static/live_tuner.mp4" muted autoplay loop controls playsinline width="100%"></video>
+
 ## Tunable parameters
 
 A parameter is a number declared next to the code that reads it, tuned live in a panel, and saved for the next run. Parameters hold the constants a talk animates on, [snippets](snippets.md) the logic that turns them into motion, and both live in one namespace.

@@ -2,6 +2,8 @@
 title: Getting started
 ---
 
+<video src="../../static/live_deck.mp4" muted autoplay loop controls playsinline width="100%"></video>
+
 ## The deck system
 
 While you can build all your slides in pure C++, you have to recompile each time you want to see an update.

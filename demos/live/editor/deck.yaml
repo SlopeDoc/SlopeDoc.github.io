@@ -1,0 +1,8 @@
+slides:
+  - frame:
+      - latex: Gyroid
+        scale: 2.4
+        at: name
+      - shader: minimal.frag
+        at: shape
+        resolution: [700, 700]

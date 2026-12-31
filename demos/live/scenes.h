@@ -1,0 +1,91 @@
+if (name == "deck") {
+    editing("deck.yaml", 2.f / 1.25f);
+    caret(show->file_editor.buffer.size() - 1);
+    hold(1);
+    recording = true;
+    hold(0.4);
+    newItem();
+    type("- object: bunny");
+    save();
+    pause(0.9);
+    newItem();
+    type("- sun: morning");
+    save();
+    pause(0.9);
+    newItem();
+    type("- formula: \\|\\nabla \\phi\\| = 1\nat: eq");
+    save();
+    hold(2);
+}
+if (name == "snippets") {
+    editing("snippets.lua", 2.5f);
+    caretAfter("local z = 0");
+    hold(1);
+    recording = true;
+    hold(0.4);
+    tap(ImGuiKey_Backspace);
+    type("0.2*math.cos(12*r - s)");
+    save();
+    hold(1.4);
+    select("p:norm()");
+    type("1.5*p.x*p.y");
+    save();
+    hold(2);
+}
+if (name == "editor") {
+    show->file_editor.text_scale = 1.4f;
+    win_pos = ImVec2(20, 40);
+    win_size = ImVec2(860, 1000);
+    hold(1);
+    mouse = ImVec2(1200, 900);
+    recording = true;
+    hold(0.8);
+    say("E");
+    tap(ImGuiKey_E);
+    hold(0.25);
+    ImGui::GetIO().MouseDrawCursor = true;
+    ImGuiWindow* list = window("/list_");
+    glide(ImVec2(list->Pos.x + 110, list->Pos.y + 20 + 3.5f * ImGui::GetTextLineHeightWithSpacing()), 0.55);
+    click();
+    const ImGuiWindow* doc = window("Documentation##file-editor");
+    glide(ImVec2(doc->Pos.x + 120, window("/texts_")->Pos.y - 18), 0.5);
+    click();
+    type("torus");
+    ImGui::GetIO().MouseDrawCursor = false;
+    mouse = ImVec2(-100, -100);
+    hold(0.6);
+    select("length(p) - 1.0");
+    type("sdTorus(p, vec2(0.8, 0.3))");
+    save();
+    hold(2);
+}
+if (name == "tuner") {
+    mouse = ImVec2(1100, 950);
+    show->wm.Toggle(WindowType::Tuner);
+    hold(0.5);
+    show->wm.Toggle(WindowType::Tuner);
+    hold(1);
+    recording = true;
+    hold(0.8);
+    say("A");
+    tap(ImGuiKey_A);
+    hold(0.3);
+    auto& io = ImGui::GetIO();
+    io.MouseDrawCursor = true;
+    ImGui::GetStyle().MouseCursorScale = 1.5f;
+    const auto press = [&](bool down) { io.AddMouseButtonEvent(0, down); frame(5); };
+    glide(ImVec2(68 + 6 + 0.2f * 564, 190), 0.6);
+    press(true);
+    glide(ImVec2(590, 197), 0.9);
+    glide(ImVec2(500, 194), 0.4);
+    press(false);
+    hold(1);
+    glide(ImVec2(240, 287), 0.45);
+    press(true);
+    glide(ImVec2(500, 293), 1.2);
+    press(false);
+    hold(1.2);
+    glide(ImVec2(700, 480), 0.4);
+    save();
+    hold(1.2);
+}

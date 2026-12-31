@@ -1,0 +1,4 @@
+slides:
+  - frame:
+      - camera: scene
+      - object: spot
