@@ -12,7 +12,7 @@ Without this flag, nothing is timed, and no timing file is read or written.
 
 Time is counted **per section**. A section is a series of consecutive slides with the same title. Press ``Tab`` to open the slide menu and see the time spent in each section, and the total.
 
-Press ``R`` at any time to reset all timings, and ``Space`` to pause/resume the timer, for instance when you take a break.
+Press ``R`` at any time to reset all timings, and ``M`` to pause/resume the timer, for instance when you take a break.
 
 Once you have saved a run, the ``Tab`` menu shows its timings next to those of the current run, with the difference between the two. You can see at any time if you are ahead or behind.
 

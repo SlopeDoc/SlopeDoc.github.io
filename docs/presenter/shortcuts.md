@@ -32,12 +32,13 @@ These keys act on [persistent screen primitives](../../placement/persistant_plac
 | ``Ctrl`` + ``Z`` | Undo the last move |
 | ``Ctrl`` + ``S`` | Save all dragged positions and edited [parameters](../../live/params) to disk |
 | ``T`` | Edit the transforms of 3D objects with gizmos |
+| ``B`` | Show the borders of the [viewports](../../Primitives/viewports#placing-a-viewport), and drag them to resize |
 
 ### Tools & windows
 
 | Key | Action |
 | --- | --- |
-| ``C`` | Save the current camera view |
+| ``C`` | Save the current camera view, or the one of the viewport under the mouse |
 | ``D`` | Polyscope GUI |
 | ``L`` | Reload LaTeX (hot reload) |
 | ``E`` | [Editor](../../live/editor) for every hot-reloaded file |
@@ -45,4 +46,5 @@ These keys act on [persistent screen primitives](../../placement/persistant_plac
 | ``A`` | Tuner panel: [tunable parameters](../../live/params) of the current slide, and their handles |
 | ``P`` | Screenshot (saved to ``/tmp/screenshot_*.png``) |
 | ``R`` | Reset [rehearsal timings](../timings) |
-| ``Space`` | Pause/resume the rehearsal timer |
+| ``Space`` | Pause/resume the animations |
+| ``M`` | Pause/resume the rehearsal timer |
