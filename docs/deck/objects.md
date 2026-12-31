@@ -25,15 +25,7 @@ A factory is a function that creates the primitive. It is called only once, the 
 
 ### Keeping the tunable part out of C++
 
-
-
-
-
-If you keep editing the *shape* of the motion rather than a constant, read it from a [snippet](../../live/snippets), so you no longer need to change the C++:
-
-
-
-
+If you keep editing the *shape* of the motion, read it from a [snippet](../../live/snippets), so you no longer need to change the C++.
 
 ### A registered shader keeps its deck inputs
 
@@ -55,8 +47,6 @@ An updater that tests `t.relative_frame_number` breaks when you reorder the step
 - step
 - keyframe: noise_on
 ```
-
-
 
 `afterKeyframe` is true from the marked frame on, `atKeyframe` exactly on it, `beforeKeyframe` strictly before. For an unknown label, they return false and print one warning in the terminal.
 
