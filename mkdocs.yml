@@ -64,9 +64,9 @@ nav:
     - deck/deck_format.md
     - deck/objects.md
   - C++ Workflow:
+    - tutorial.md
     - workflow/slide.md
     - workflow/transitions.md
-    - tutorial.md
   - deck/python.md
   - Live authoring:
     - live/params.md
@@ -80,6 +80,7 @@ nav:
       - Primitives/images.md
       - Primitives/video.md
       - Primitives/shapes.md
+      - Primitives/stacks.md
       - Primitives/code.md
       - Plots:
         - Primitives/plots/board.md
