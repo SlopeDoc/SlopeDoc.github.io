@@ -2,6 +2,8 @@
 title: Camera placement
 ---
 
+You keep the usual mouse control of polyscope over the camera while the slides run.
+
 Just as for text, setting the camera programmatically would be very unpleasant. Hence, when creating your slides, you can save at any time the current 
 state of the camera, by pressing ```C```, under a key name (must be unique), which can then be loaded in the code:
 

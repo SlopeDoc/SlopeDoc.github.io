@@ -90,6 +90,19 @@ You can also show a parameter on the slide, without the Tuner, to change it in f
         center: {type: vec3, visible: handle}   # none, panel, handle or both
     ```
 
+## Custom widgets
+
+For anything other than a value (e.g. a button), write your own ImGui widget and add it to a slide:
+
+```c++
+show << ImGuiWidgets::Add([]() {
+    if (ImGui::Button("restart"))
+        restart();
+}, "simulation");
+```
+
+!!! note "```ImGuiWidgets::Add(const std::function<void()>& callback,std::string window_name)```"
+
 ## Changing a value from code
 
 | | |

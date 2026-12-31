@@ -115,7 +115,7 @@ show << cam->at("cam")
         }, "camera");
 ```
 
-Put the button in an [ImGui widget](../../live/interactivity), not in the `updater` of
+Put the button in an [ImGui widget](../../live/params#custom-widgets), not in the `updater` of
 the camera. The widget creates its own window, and it is a primitive like any other, so
 the button is only visible on its slide.
 

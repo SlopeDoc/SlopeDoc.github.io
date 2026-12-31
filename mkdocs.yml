@@ -71,7 +71,6 @@ nav:
   - Live authoring:
     - live/params.md
     - live/snippets.md
-    - live/interactivity.md
     - live/editor.md
   - Primitives:
     - Primitives/Animation.md
