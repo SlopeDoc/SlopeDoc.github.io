@@ -140,16 +140,36 @@ void select(const std::string& s) {
     io.AddKeyEvent(ImGuiMod_Shift, false);
     frame(8);
 }
-void glide(ImVec2 to, float s) {
-    const ImVec2 from = mouse;
-    const int n = int(s * fps);
+std::mt19937 hand(23); // apart from the typing, which stays the same
+float rnd(float a, float b) { return std::uniform_real_distribution<float>(a, b)(hand); }
+// One move of a hand: curved, quick at first and slow near the end, a bit shaky.
+void stroke(ImVec2 to, float s, float bow) {
+    const ImVec2 from = mouse, d(to.x - from.x, to.y - from.y);
+    const float length = std::hypot(d.x, d.y), peak = rnd(0.35f, 0.6f), a = rnd(0, 6), b = rnd(0, 6);
+    const float shake = std::min(2.f, 0.012f * length);
+    const int n = std::max(2, int(s * fps));
     for (int i = 1; i <= n; i++) {
-        const float x = i / float(n), e = x * x * (3 - 2 * x);
-        mouse = ImVec2(from.x + e * (to.x - from.x), from.y + e * (to.y - from.y));
+        const float x = std::pow(i / float(n), 0.72f);
+        const float e = x * x * x * (10 - 15 * x + 6 * x * x);
+        const float side = bow * std::sin(M_PI * std::pow(e, 0.5f + peak)), t = i / fps, k = shake * std::sin(M_PI * e);
+        mouse = ImVec2(from.x + e * d.x - side * d.y + k * std::sin(23 * t + a), from.y + e * d.y + side * d.x + k * std::sin(17 * t + b));
         frame();
     }
 }
-void click() { auto& io = ImGui::GetIO(); io.AddMouseButtonEvent(0, true); frame(4); io.AddMouseButtonEvent(0, false); frame(2); }
+void glide(ImVec2 to, float s) {
+    const ImVec2 d(to.x - mouse.x, to.y - mouse.y);
+    const float length = std::hypot(d.x, d.y), bow = rnd(0.03f, 0.09f) * (rnd(0, 1) < 0.7f ? 1 : -1);
+    s *= rnd(0.7f, 0.95f);
+    if (length > 150) {
+        // lands next to the target, then corrects
+        const float miss = rnd(-0.035f, 0.03f), off = rnd(-0.015f, 0.015f);
+        stroke(ImVec2(to.x + miss * d.x - off * d.y, to.y + miss * d.y + off * d.x), s, bow);
+        frame(int(rnd(1, 5)));
+        stroke(to, rnd(0.12f, 0.22f), 0);
+    } else
+        stroke(to, s, bow);
+}
+void click() { auto& io = ImGui::GetIO(); frame(int(rnd(4, 10))); io.AddMouseButtonEvent(0, true); frame(4); io.AddMouseButtonEvent(0, false); frame(2); }
 ImGuiWindow* window(const std::string& part) {
     for (ImGuiWindow* w : ImGui::GetCurrentContext()->Windows)
         if (std::string(w->Name).find(part) != std::string::npos) return w;
@@ -165,14 +185,10 @@ void editing(const std::string& file, float scale) {
     frame(3);
 }
 
-// Twists the mesh from the feet to the head.
-void deform(const std::shared_ptr<Mesh>& mesh, const vecs& rest, scalar amplitude, scalar time) {
-    vecs X = rest;
-    for (vec& p : X) {
-        const double a = 1.3 * amplitude * (p[2] + 0.75) * std::sin(2.5 * time - 1.2 * p[2]);
-        p = vec(std::cos(a) * p[0] - std::sin(a) * p[1], std::sin(a) * p[0] + std::cos(a) * p[1], p[2]);
-    }
-    mesh->updateMesh(X);
+// Where a point of the scene is in the window.
+ImVec2 pixel(const vec& p) {
+    const glm::vec4 q = polyscope::view::getCameraPerspectiveMatrix() * polyscope::view::getCameraViewMatrix() * glm::vec4(p[0], p[1], p[2], 1);
+    return ImVec2((q.x / q.w + 1) / 2 * polyscope::view::windowWidth, (1 - q.y / q.w) / 2 * polyscope::view::windowHeight);
 }
 
 int main(int argc, char** argv) {
@@ -204,16 +220,20 @@ int main(int argc, char** argv) {
         deck.registerObject("bunny", bunny);
     }
 
-    // the example of docs/live/params.md
+    // the program of tuner/main.cpp
     if (name == "tuner") {
-        auto file = Mesh::Add("spot.obj");
-        vecs X;
-        for (const vec& p : file->getVertices()) X.push_back(0.85 * vec(-p[0], p[2] - 0.15, p[1] - 0.1));
-        auto spot = Mesh::Add(X, file->getFaces());
-        spot->pc->setSurfaceColor(glm::vec3(0.88, 0.45, 0.27));
-        auto amp = Params::Add("amplitude", 0.2, 0., 1.);
-        auto speed = Params::Add("speed", 1.);
-        spot->updater = [=](TimeObject t) { deform(spot, X, (scalar)amp, (scalar)speed * t.inner_time); };
+        // a point to drag in 3D, a list and a color picker
+        Params::AddVec("handle", vec(0, -0.7, 0.18));
+        Params::AddEnum("falloff", {"linear", "smooth"}, "linear");
+        Color color("color", ColorType(0.88, 0.45, 0.27, 1));
+
+        auto spot = Mesh::Add("spot.obj");
+        spot->setColor(color);
+        auto deform = Snippet::fn<vec(vec)>("deform");
+        spot->updater = [=](TimeObject t) {
+            spot->pc->updateVertexPositions(spot->eval(deform));
+        };
+
         deck.registerObject("spot", spot);
     }
 

@@ -4,53 +4,61 @@ title: Tunable parameters
 
 <video src="../../static/live_tuner.mp4" muted autoplay loop controls playsinline width="100%"></video>
 
-## Tunable parameters
+Where should this point be? Which method looks better? Which color? No need to guess and rebuild, tune it live!
 
-A parameter is a number declared next to the code that reads it, tuned live in a panel, and saved for the next run. Parameters hold the constants a talk animates on, [snippets](snippets.md) the logic that turns them into motion, and both live in one namespace.
+=== "main.cpp"
 
-Declare a parameter next to the code that uses it:
+    ```c++ title="main.cpp"
+    --8<-- "demos/live/tuner/main.cpp"
+    ```
 
-```c++
-auto amp   = Params::Add("amplitude", 0.2, 0., 1.);  // slider in [0,1]
-auto speed = Params::Add("speed", 1.);               // unconstrained drag
+=== "snippets.lua"
 
-spot->setUpdater([=](TimeObject t) {
-    deform(spot, (scalar)amp, (scalar)speed * t.inner_time);
-});
+    ```lua title="snippets.lua"
+    --8<-- "demos/live/tuner/snippets.lua"
+    ```
+
+=== "deck.yaml"
+
+    ```yaml title="deck.yaml"
+    --8<-- "demos/live/tuner/deck.yaml"
+    ```
+
+
+
+Press ``A`` to open the **Tuner** panel. It shows the parameters used by the current slide, or all of them with the checkbox. Press ``Ctrl+S`` to save your changes to `views/params.json`, which is loaded at the next run. You can also edit this file by hand while the slides run.
+
+A name like `"group/name"` puts the parameter in a group of the panel. You can read a parameter by its name in [snippets](snippets.md), [shaders](../Primitives/Shader/basics.md#deck-format) and the deck.
+
+## Types
+
+| C++ | In the Tuner |
+| --- | --- |
+| `Params::Add(name, default, min, max)` | a slider, or a value to drag if there are no bounds |
+| `Params::AddAtLeast(name, default, min)` | the same, with a minimum only |
+| `Params::AddInt(name, default, min, max)` | the same, for an integer |
+| `Params::AddBool(name, default)` | a checkbox |
+| `Params::AddEnum(name, {choices...}, default)` | a list of names, read with `falloff.is("smooth")`, or as an index in Lua |
+| `Params::AddColor(name, default)` | a color picker |
+| `Params::AddVec2(name, default)` | two values, and a [handle](#handles) on the screen |
+| `Params::AddVec(name, default)` | three values, and a [handle](#handles) in the scene |
+| `Params::AddDir(name, default)` | a ball to aim a unit vector with the mouse. Right click to switch between the front and the back |
+
+In a deck, each uniform of a [shader](../Primitives/Shader/basics.md#deck-format) declared with a type is also a parameter:
+
+```yaml title="deck.yaml"
+- shader: field.frag
+  uniforms:
+    center: {type: vec3, default: [0, -0.7, 0.2]}
+    tint:   {type: color, default: "#e07345"}
+    radius: {type: float, default: 0.5, min: 0.1, max: 1.5}
 ```
-
-!!! note "```Params::Add(name, default, min, max)```, also ```AddInt```, ```AddBool```, ```AddColor```, ```AddVec2```, ```AddVec```, ```AddDir```"
-
-If `min == max`, the value has no bounds. `AddAtLeast(name, default, min)` sets a minimum but no maximum.
-
-A parameter can also be a choice in a list of names, for instance to switch between methods live. It is shown as a dropdown:
-
-```c++
-auto side = Params::AddEnum("fig/yticks", {"left", "right", "none"}, "left");
-if (side.is("none")) ...
-```
-
-
-
-The object returned by `Params::Add` always gives the current value, and reading it is fast enough for inner loops. Press ``A`` to open the **Tuner** panel. It shows the parameters read by the updaters of the current slide, and a checkbox shows all of them. A name like `"group/name"` puts the parameter in a group. The polyscope camera does not move while you edit a value.
-
-Press ``Ctrl+S`` to save the edited values to `views/params.json`. Only parameters you have edited are saved, the others keep the default value from the code. The file is loaded at startup, and hot-reloaded if you edit it by hand.
-
-You can also declare a parameter in a [snippet](snippets.md) with `param("name", def, min, max)`, or in the [`uniforms:`](../Primitives/Shader/basics.md#deck-format) of a shader.
 
 ## Handles
 
-It is easier to point at a position than to type it, so geometric parameters have a handle as well as sliders:
+To avoid typing coordinates, you can drag points in 2D or 3D in the scene. Click `3D` next to a `vec3` to move it with a gizmo in the scene, as in the video, or `2D` next to a `vec2` to drag it on the screen. `all` and `none` turn every handle on or off.
 
-| Type | Button | Widget |
-| --- | --- | --- |
-| `vec3` | `3D` | a translation gizmo in the scene, the same one the `T` editor uses for transforms |
-| `dir` | - | a ball oriented like the camera. Aim the unit vector with the mouse, right click to switch between the front and the back |
-| `vec2` | `2D` | a crosshair dragged on the screen |
-
-`all` and `none`, next to the panel's checkbox, turn the handles of all the listed parameters on or off. While a handle is on, the mouse does not act on the slide, so you cannot turn the camera by accident. Close the panel to get the mouse back.
-
-A `vec2` parameter is in **screen coordinates**: `0..1` across the window, `y` up. This is the convention of `gl_FragCoord`, and the opposite of the one used by screen anchors. A shader can then draw an object exactly under its handle:
+A `vec2` is in **screen coordinates**, `0..1` across the window with `y` up. In a shader, `screenPoint()` gives the current pixel in the same coordinates, so you can draw an object under its handle:
 
 ```glsl
 #include <camera.glsl>
@@ -62,49 +70,31 @@ void main() {
 }
 ```
 
-`screenPoint()` is the position of the current pixel in the window, so this works wherever the shader is placed and whatever its `resolution:`. It does in 2D what `polyscopeRay` does for [3D scenes](../Primitives/Shader/scene.md).
+## Use in a live demo
 
-## Overriding value
+You can also show a parameter on the slide, without the Tuner, to change it in front of the audience:
 
+=== "C++"
 
+    ```c++
+    Params::setVisible("handle",  Params::Visible::Handle);  // only its handle
+    Params::setVisible("falloff", Params::Visible::Panel);   // its list, in a small window
+    // also Both, and None which is the default
+    ```
+
+=== "Deck format"
+
+    ```yaml title="deck.yaml"
+    - shader: field.frag
+      uniforms:
+        center: {type: vec3, visible: handle}   # none, panel, handle or both
+    ```
+
+## Changing a value from code
 
 | | |
 | --- | --- |
+| `radius.set(0.4)`, `Params::write("radius", 0.4)` | sets the value, within its bounds. It is never saved |
+| `Params::drive(name, value)` | the same, with a json value |
 | `Params::setDefault(name, value)` | changes the default value. A saved or edited value is still used first |
-| `Params::drive(name, value)` | forces the value. It replaces the one in the Tuner, and is never saved |
 | `Params::valueOf(name)` | reads the value |
-
-
-
-## Writing one from code
-
-Your code usually reads parameters, but it can also write them:
-
-```c++
-Params::write("cursor", p);   // by name
-amp.set(0.4);                 // or through the handle
-```
-
-## Use in a live demo
-
-You can also show a parameter on your slides, for a live demo. By default, a parameter is only visible in the Tuner panel, but you can change that:
-
-
-
-```c++
-Params::setVisible("speed",  Params::Visible::None);    // nothing, unless the Tuner is open
-Params::setVisible("energy", Params::Visible::Panel);   // its widget, in a small window
-Params::setVisible("grab",   Params::Visible::Handle);  // its manipulator, in the scene
-Params::setVisible("center", Params::Visible::Both);    // the widget and the manipulator
-```
-
-`None` is the default. The manipulator is the [handle](#handles) of the parameter, a gizmo for a `vec3` and a crosshair for a `vec2`.
-
-In a deck, the four values are `none`, `panel`, `handle` and `both`:
-
-```yaml title="deck.yaml"
-- shader: field.frag
-  uniforms:
-    grab: {type: vec3, visible: handle}
-```
-

@@ -29,4 +29,4 @@ To make a presentation interactive, add ImGui widgets as primitives:
 
 Use a widget for values the audience should see you change. It needs a heap-allocated value and a callback.
 
-For a value you only tune while preparing the talk, use a [tunable parameter](params.md). It takes one line, gives you a slider in the Tuner panel, and is saved to disk. For anything more complex than a number, use a [Lua snippet](snippets.md).
+For a value you only tune while preparing the talk, use a [tunable parameter](params.md). It takes one line, gives you a slider, a color picker, a list or a 3D handle in the Tuner panel, and is saved to disk. For a formula, use a [Lua snippet](snippets.md).

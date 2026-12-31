@@ -66,26 +66,61 @@ if (name == "tuner") {
     show->wm.Toggle(WindowType::Tuner);
     hold(1);
     recording = true;
-    hold(0.8);
+    hold(0.6);
     say("A");
     tap(ImGuiKey_A);
-    hold(0.3);
+    hold(0.15);
     auto& io = ImGui::GetIO();
     io.MouseDrawCursor = true;
     ImGui::GetStyle().MouseCursorScale = 1.5f;
-    const auto press = [&](bool down) { io.AddMouseButtonEvent(0, down); frame(5); };
-    glide(ImVec2(68 + 6 + 0.2f * 564, 190), 0.6);
+    const auto press = [&](bool down) { frame(int(rnd(4, 11))); io.AddMouseButtonEvent(0, down); frame(int(rnd(4, 8))); };
+    const auto push = [&](float x, float y, double s) { glide(ImVec2(x, y), s); press(true); press(false); };
+    // the 3D button, then the ball in the middle of the gizmo
+    push(769, 333, 0.6);
+    hold(0.15);
+    const ImVec2 nose = pixel(vec(0, -0.7, 0.18));
+    glide(nose, 0.6);
     press(true);
-    glide(ImVec2(590, 197), 0.9);
-    glide(ImVec2(500, 194), 0.4);
+    glide(ImVec2(nose.x + 120, nose.y - 50), 0.6);
+    pause(0.1);
+    glide(ImVec2(nose.x + 190, nose.y + 60), 0.7);
     press(false);
-    hold(1);
-    glide(ImVec2(240, 287), 0.45);
+    hold(0.2);
+    // the list
+    push(400, 285, 0.6);
+    hold(0.15);
+    push(200, 375, 0.4);
+    hold(0.35);
+    glide(ImVec2(230, 385), 0.4);
     press(true);
-    glide(ImVec2(500, 293), 1.2);
+    glide(ImVec2(455, 392), 0.7);
+    pause(0.1);
+    glide(ImVec2(420, 388), 0.35);
     press(false);
-    hold(1.2);
-    glide(ImVec2(700, 480), 0.4);
+    hold(0.2);
+    // the color
+    push(82, 237, 0.6);
+    hold(0.15);
+    const auto wheel = [](double a) { return ImVec2(312 + 200 * std::cos(a), 528 + 200 * std::sin(a)); };
+    glide(wheel(0.3), 0.5);
+    press(true);
+    // around the wheel, a bit too far, then back
+    const auto turn = [&](double from, double to, int n) {
+        for (int i = 1; i <= n; i++) {
+            const double x = i / double(n), s = x * x * (3 - 2 * x), a = from + (to - from) * (s + 0.035 * std::sin(4 * M_PI * x));
+            const ImVec2 p = wheel(a);
+            const double out = 0.09 * std::sin(2.3 * a + 1) - 0.09 * std::sin(2.3 * 0.3 + 1);
+            mouse = ImVec2(p.x + out * (p.x - 312), p.y + out * (p.y - 528));
+            frame();
+        }
+    };
+    turn(0.3, -2.85, 75);
+    pause(0.12);
+    turn(-2.85, -2.6, 22);
+    press(false);
+    hold(0.15);
+    push(980, 960, 0.5);
+    hold(0.15);
     save();
-    hold(1.2);
+    hold(1);
 }

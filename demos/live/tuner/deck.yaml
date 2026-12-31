@@ -1,4 +1,5 @@
+snippets: snippets.lua
 slides:
   - frame:
-      - camera: scene
+      - camera: scene     # the view saved in views/scene.json
       - object: spot
