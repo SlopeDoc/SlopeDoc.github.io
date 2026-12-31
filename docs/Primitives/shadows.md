@@ -7,7 +7,7 @@ Shadows are not necessary but it's always a plus and might improve readability!
 <video src="../../static/shadows.mp4" muted autoplay loop controls width="100%" >
 </video>
 
-```yaml
+```yaml title="deck.yaml"
 - mesh: bunny.obj
 - sun: morning          # a new name creates a sun
   floor: auto           # an invisible floor under the objects
@@ -17,7 +17,7 @@ The next slides keep this sun until you add another one.
 
 ## Editing a sun
 
-Press ``A`` to edit the direction and the settings of the sun in the [Tuner](../../live/params), then ``Ctrl+S`` to save them. You can also write the settings in the deck, under `sun:`
+Press ``A`` to edit the direction and the settings of the sun in the [Tuner](../../live/params), then ``Ctrl+S`` to save them. You can also write the settings in the deck, under `sun:`.
 
 | Setting | | Default |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ The floor is horizontal for the camera. To choose another direction, use `floor_
 
 With `fly:`, the sun moves from its previous direction to the new one:
 
-```yaml
+```yaml title="deck.yaml"
 - sun: morning
 - step
 - sun: evening
@@ -62,7 +62,7 @@ return vec3(math.cos(0.3 * t.from_begin), math.sin(0.3 * t.from_begin), 1)
 
 ## Removing shadows
 
-```yaml
+```yaml title="deck.yaml"
 - sun: none             # no more shadows
   only_here             # on this slide only, the next frames use the previous sun
 - mesh: arrow.obj
@@ -75,7 +75,7 @@ A transparent object casts a lighter shadow.
 
 To use the same sun on every slide, write it in `config:`
 
-```yaml
+```yaml title="deck.yaml"
 config:
   sun: {name: morning, softness: 1.5, floor: auto}
 ```
@@ -84,9 +84,4 @@ A frame can still use another sun.
 
 ## In C++
 
-```c++
-show << Sun::Add("morning");                  // edited in the Tuner
-show << Sun{.from = vec(-1, 0, 1), .fly = 2}; // a fixed direction
-show << Sun{.off = true, .only_here = true};  // no shadows on this slide
-show << NoShadow(mesh->at("spot"));           // this object casts no shadow
-```
+`Sun` and `NoShadow` do the same in [pure C++](../../workflow/primitives#shadows).

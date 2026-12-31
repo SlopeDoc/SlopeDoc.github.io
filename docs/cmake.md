@@ -4,8 +4,6 @@ title: Build & CMake Integration
 
 Slope is designed to be easily integrated on top of any cmake project in order to merge scientific code and your presentations!
 
-
-
 === "In CMakeLists.txt"
     
     ```cmake linenums="1"
@@ -34,7 +32,7 @@ Slope is designed to be easily integrated on top of any cmake project in order t
     FetchContent_MakeAvailable(slope)
     ```
 
-### Dependencies
+## Dependencies
 
 - the same as [Polyscope](https://polyscope.run/about/dependencies/)
 - Imagick (```convert``` command) : Make sure that it is allowed to convert pdf to png, see [here](https://stackoverflow.com/a/53180170).
@@ -54,7 +52,7 @@ sudo apt-get install -y build-essential cmake git xorg-dev libglu1-mesa-dev libg
 ```
 
 
-### Code syntax highlighting
+## Code syntax highlighting
 
 [Code](../Primitives/code) is highlighted by tree-sitter, which cmake fetches like
 the other dependencies. Each language has its own grammar, compiled only once (this takes roughly 1 minute).
@@ -73,7 +71,7 @@ Both are cache variables. Set them before the first configure, or pass
 `cmake -DSLOPE_LANGUAGES="python;glsl" .` to a build directory that already exists. The
 highlight queries are installed with the library, under `share/slope/queries`.
 
-### Build and run !
+## Build and run !
 
 ```
 mkdir build && cd build

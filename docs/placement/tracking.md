@@ -2,55 +2,14 @@
 title: World to screen tracking
 ---
 
-A screen primitive can be placed on a moving point rather than at a fixed position. The point is re-read every frame, so a label stays on the object, or on the pixel, it names.
+A screen primitive can be placed on a moving point rather than at a fixed position. A label then stays on the object it names, even when the object or the camera moves.
 
-The point can be in the 3D scene, in the world space of a [shader](../../Primitives/Shader/basics#view-the-shaders-world-space), or on the screen.
-
-## A point of the 3D scene
-
-To make a 2D object, for instance a label, follow a 3D object, use the ```screenprimitiveptr->track``` method.
-
-!!! note "```track(const std::function<vec()>& placer,vec2 offset)```"
-    - ```const std::function<vec()>& placer``` a function that returns the 3D position to follow. Usually a lambda that captures the object to follow, see the example.
-    - ```vec2 offset``` shift on the screen from that point, as a fraction of the screen size (```vec2(0.1,0.2)``` shifts by 10% of the screen width and 20% of the screen height)
-
-### Example
-
-```c++
-    auto particle = Point::Add([] (TimeObject t) -> vec {
-        float angle = t.inner_time;
-        return vec(cos(angle), sin(angle), 0);
-    });
-
-    show << particle;
-
-    show << Formula::Add("x")->track([particle] () {return particle->getCurrentPos();}, vec2(0.03,0.03));
-```
 <video src="../../static/tracking.mp4" muted autoplay loop width="100%" >
 </video>
 
-You can also follow a fixed point of the 3D scene:
-!!! note "```at(const vec& pos,vec2 offset)```"
+In a deck, use `follow:`
 
-## Following a point of a shader
-
-If a shader has a `view:`, slope knows which region of the plane it draws, so a label can follow a point of that region. Use `tracker` to do so:
-
-```c++
-fx->setView(vec2(0, 0), 3.2);                   // 3.2 world units above the middle
-show << eq->at(fx->tracker(vec2(1, 0)));        // sits on the point z = 1
-show << lbl->at(fx->tracker([]{ return Snippet::get("center").v2(); }, vec2(0.025, -0.03)));
-```
-
-!!! note "```tracker(const vec2& world, vec2 offset)```, also taking a ```std::function<vec2()>```"
-
-The label stays on the right pixel wherever the shader is placed and whatever its `resolution:`. If the view itself moves (`bindView`), the label follows.
-
-## Deck format
-
-In a deck, use `follow:` for both:
-
-```yaml
+```yaml title="deck.yaml"
 - latex: here
   follow: query_point     # a 3D point of the scene, projected every frame
 - formula: p
@@ -60,16 +19,70 @@ In a deck, use `follow:` for both:
   follow: {object: bunny, vertex: 1520}   # a vertex of a mesh, cloud or curve
 ```
 
-The name is a [snippet variable](../../live/snippets), a [tunable parameter](../../live/params), or a placer registered with `registerPlacer`. Its number of components says where the point is:
+The name is a [snippet variable](../../live/snippets), a [tunable parameter](../../live/params), or a [function written in C++](#in-c). It can be a point of the scene or of the screen:
 
-| Components | Meaning |
+| Value | Where the item goes |
 | --- | --- |
-| 3 | a point of the 3D scene, projected to the screen, like `track` above |
-| 3, with a `<viewport>.` prefix | the same point, seen in that [viewport](../../Primitives/viewports#a-close-up) |
-| 2 | a screen position, `0..1` with `y` up |
-| 2, with an `<item>.` prefix | a point of the world space of that shader |
+| 3 numbers | on this point of the 3D scene |
+| 3 numbers, with `<viewport>.` before the name | on the same point, seen in that [viewport](../../Primitives/viewports#a-close-up) |
+| 2 numbers | at this position on the screen, `0..1` with `y` up |
+| 2 numbers, with `<shader>.` before the name | on this [point of the shader](#following-a-point-of-a-shader) |
 
-You get an error message if the prefix is not a shader or a viewport, if the shader has no `view:`, if you use a 3D value in the space of a shader, or if the name does not exist. A parameter can have a dot in its name. The part before the dot is a prefix only if an item has that name.
+??? note "If the item is not placed"
+    You get an error message if the name does not exist, if the part before the dot is not a shader or a viewport, if the shader has no `view:`, or if you use a 3D point in a shader. A parameter can also have a dot in its name. The part before the dot counts as an item only if an item has that name.
 
 !!! warning "`follow:` takes no `at:`"
     The position of the item comes from the point it follows. Use `offset:` to shift it from that point.
+
+## Following a point of a shader
+
+If a shader has a [`view:`](../../Primitives/Shader/basics#view-the-shaders-world-space), a label can follow a point of what it draws. Here, a snippet moves the center of a circle drawn by a shader, and the label `c` follows this center:
+
+```lua title="snippets.lua"
+--- center
+return vec2(math.cos(t.from_begin), math.sin(t.from_begin))
+```
+
+```yaml title="deck.yaml"
+- shader: circle.frag
+  id: fx
+  at: CENTER
+  view: {half: 2}         # the shader shows y from -2 to 2
+  uniforms:
+    - center              # the shader reads the snippet "center"
+- formula: c
+  follow: fx.center       # the same point, in the view of "fx"
+```
+
+```glsl title="circle.frag"
+uniform vec2 center;
+
+void main() {
+    float d = length(iWorld() - center);   // iWorld() is the position in the view
+    fragColor = vec4(0.2, 0.5, 0.8, d < 0.3 ? 1. : 0.);
+}
+```
+
+The label stays on this point when you move or resize the shader, and when the view itself moves.
+
+## In C++
+
+To follow a point computed in C++, register the point and follow its vertex 0:
+
+```c++ title="main.cpp"
+auto particle = Point::Add([] (TimeObject t) -> vec {
+    float angle = t.inner_time;
+    return vec(cos(angle), sin(angle), 0);
+});
+
+deck.registerObject("particle", particle);
+```
+
+```yaml title="deck.yaml"
+- object: particle
+- formula: x
+  follow: {object: particle, vertex: 0}
+  offset: [0.03, 0.03]
+```
+
+A placer is a function that returns a position on the screen, `deck.registerPlacer("cursor", []{ return my_position(); })`. For `track` and `tracker`, see [pure C++](../../workflow/primitives#tracking).

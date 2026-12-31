@@ -26,39 +26,19 @@ end
 
 ```
 
-Then:
+Then load it in the deck:
 
-=== "C++"
-
-    ```c++ title="main.cpp"
-    Snippet::load("snippets.lua");     // resolved against the project data path
-    ```
-
-=== "Deck format"
-    ```yaml title="deck.yaml"
-    snippets: snippets.lua        # or a list of files
-    slides:
-        - ...
-    ```
-
+```yaml title="deck.yaml"
+snippets: snippets.lua        # or a list of files
+slides:
+  - ...
+```
 
 Snippets are hot-reloaded while the slides run, so you can edit a formula used by an updater and see the result instantly!
 
 You can read all these variables by name, from anywhere in your slides. [Tunable parameters](params.md) share the same names.
 
-In C++ objects:
-```c++
-static auto displace = Snippet::fn<vec(scalar,scalar,scalar)>("displace");
-
-mesh->updater = [mesh, V0](TimeObject) {
-    vecs V = V0;
-    for (size_t i = 0; i < V.size(); i++)
-        V[i] = displace(V0[i](0), V0[i](1), V0[i](2)) * Snippet::get("envelope").num();
-    mesh->updateMesh(V);
-};
-```
-
-In shaders or screen placement, see [tracking](../placement/tracking.md#deck-format):
+For instance in a shader or for the placement of an item, see [tracking](../placement/tracking.md):
 
 ```yaml title="deck.yaml"
 - shader: myshader.frag
@@ -67,12 +47,12 @@ In shaders or screen placement, see [tracking](../placement/tracking.md#deck-for
   uniforms:
     - center            # feeds "uniform vec2 center;"
 - latex: x
-  follow: fx.center     # center, read in the referential of fx
+  follow: fx.center     # the point center, in the view of fx
 ```
 
-### Built-ins
+## Built-ins
 
-Like primitives, snippets can change over time, because they can read a global TimeObject `t`. It has the same fields and the same [keyframe queries](../Primitives/Animation.md#keyframes) as in C++, under the same names, except `inner_time` and `relative_frame_number`, which snippets don't have.
+Snippets can change over time. You can read the time, the current slide and the [keyframes](../Primitives/Animation.md#keyframes) in `t`, for instance `t.from_begin` for the seconds since the start. It is the same `t` as in C++, without `inner_time` and `relative_frame_number`.
 
 You can also use Lua's `math`, `string` and `table`.
 
@@ -89,13 +69,53 @@ return math.sin(t.from_begin * speed) * amplitude   -- declared elsewhere, read 
 ??? note "```param(name, default, min, max)```"
     - ```name``` the parameter's name, `"group/name"` grouping it in the Tuner panel
     - ```default``` its value until it is edited
-    - ```min```, ```max``` slider bounds, optional ; equal (the default) means an unconstrained drag
+    - ```min```, ```max``` slider bounds, optional. If they are equal (the default), you drag the value without bounds
 
     Declares a [tunable parameter](params.md) on first use and returns its live value. You can only declare scalars this way. Declare a `vec2`, `vec3` or color parameter in C++, then read it by its name.
 
-## Interaction with C++
+## Snippet functions in shaders
 
-!!! note "```Snippet::Value Snippet::get(const std::string& name)```"
+You can write the values of a snippet function to a shader texture, for instance to plot a function or a heightfield.
+
+```yaml title="deck.yaml"
+- shader: field.frag
+  textures:
+    profile: {snippet: profile, resolution: 512, domain: [-6, 6]}
+```
+
+```glsl
+uniform sampler2D profile;   // texture(profile, vec2(u, 0)).r
+```
+
+With a single number as `resolution`, the function is sampled over a segment and its argument is one number. With `[w, h]`, it is sampled over a rectangle and its argument is a `vec2`:
+
+```yaml title="deck.yaml"
+    flow: {snippet: flow, resolution: [256, 256], domain: [[-3, 3], [-3, 3]], components: 3}
+```
+
+```lua title="snippets.lua"
+--- flow
+return function(p) return math.exp(-p.x*p.x - p.y*p.y), -p.y, p.x end
+```
+
+If the snippet reads `t`, it is sampled again every frame. Otherwise it is sampled once, then again when the file is reloaded.
+
+## In C++
+
+```c++ title="main.cpp"
+static auto displace = Snippet::fn<vec(scalar,scalar,scalar)>("displace");
+
+mesh->updater = [mesh, V0](TimeObject) {
+    vecs V = V0;
+    for (size_t i = 0; i < V.size(); i++)
+        V[i] = displace(V0[i](0), V0[i](1), V0[i](2)) * Snippet::get("envelope").num();
+    mesh->updateMesh(V);
+};
+```
+
+In [pure C++](../tutorial.md), load the file with `Snippet::load("snippets.lua")`. The path starts from the data folder of the project.
+
+??? note "```Snippet::Value Snippet::get(const std::string& name)```"
     The value of a snippet, a table key, a parameter or a value [computed in C++](#doing-the-heavy-computation-in-c). It is computed at most once per frame. If the name is unknown or the snippet fails, you get a `Value` with `n == 0`, which converts to zero.
 
 A `Value` knows its number of components `n`. You can assign it to a `scalar`, `float`, `int`, `bool`, `vec2`, `vec` or `RGBA`. When you pass it directly to a function, say which type you want:
@@ -148,34 +168,9 @@ if (Snippet::dirty({"center", "radius"}))
 ??? note "```long Snippet::changed(const std::string& name)```"
     A counter that goes up each time the value changes from one frame to the next. Use it to track changes yourself when you watch many names.
 
-## Snippet functions in shaders
+### Snippet textures
 
-You can write the values of a snippet function to a shader texture, for instance to plot a function or a heightfield.
-
-```yaml title="deck.yaml"
-- shader: field.frag
-  textures:
-    profile: {snippet: profile, resolution: 512, domain: [-6, 6]}
-```
-
-```glsl
-uniform sampler2D profile;   // texture(profile, vec2(u, 0)).r
-```
-
-With a single number as `resolution`, the function is sampled over a segment and receives one number. With `[w, h]`, it is sampled over a rectangle and receives a `vec2`:
-
-```yaml title="deck.yaml"
-    flow: {snippet: flow, resolution: [256, 256], domain: [[-3, 3], [-3, 3]], components: 3}
-```
-
-```lua title="snippets.lua"
---- flow
-return function(p) return math.exp(-p.x*p.x - p.y*p.y), -p.y, p.x end
-```
-
-If the snippet reads `t`, it is sampled again every frame. Otherwise it is sampled once, then again when the file is reloaded.
-
-The same thing from C++:
+The same thing as [in a deck](#snippet-functions-in-shaders):
 
 ```c++
 SnippetTexture::Spec sp;

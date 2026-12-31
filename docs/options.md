@@ -2,10 +2,11 @@
 title: Paths, Caches & Options
 ---
 
-### Main paths
+## Main paths
 
-In order to simplify resource fetching and relative paths, multiple paths must be carefully set, either via CLI or in the main if needed:
-!!! note "```std::string ProjectPath```"
+Slope reads and writes files in a few folders. You can set them on the command line, or in the main file:
+
+??? note "```std::string ProjectPath```"
     path from the executable to the project folder. It ***must*** be set on the command line:
     ```
     ./project_exe --project_path /home/.../slope_project
@@ -14,25 +15,27 @@ In order to simplify resource fetching and relative paths, multiple paths must b
     the folder where data is read from, ```ProjectPath``` by default. When you load a file with a relative path, the path starts from this folder.
 ??? note "```std::string CachePath```"
     Where to store the files slope generates, like latex images. By default, the folder ```slope_cache``` next to the program.
-!!! note "```std::string ProjectViewsPath```"
-    Where to store what you save while running, like [persistent positions](../placement/persistant_placement) or [camera views](../Primitives/camera). By default, slope creates a ```views``` folder in the ```ProjectPath```, so that you can commit it to git for instance.
+??? note "```std::string ProjectViewsPath```"
+    Where to store what you save while running, like [labels](../placement/placement) or [camera views](../Primitives/camera). By default, slope creates a ```views``` folder in the ```ProjectPath```, so that you can commit it to git for instance.
 
 You can set some other important variables in the main file.
 
-### Paths to dependencies
+## Paths to dependencies
 
 Slope finds ```pdflatex```, ImageMagick, Ghostscript, ```ffmpeg``` and ```ffprobe``` automatically, even if you install them after the build. If one is not found, give its path with an environment variable: ```SLOPE_PDFLATEX```, ```SLOPE_MAGICK```, ```SLOPE_GHOSTSCRIPT```, ```SLOPE_FFMPEG``` or ```SLOPE_FFPROBE```.
 
 You can also set them in the main file:
-!!! note "```std::string PathToPDFLATEX```"
-!!! note "```std::string PathToCONVERT```"
-!!! note "```std::string PathToGHOSTSCRIPT```"
-!!! note "```std::string PathToFFMPEG```"
-    Only used by the [Video and Webcam](../Primitives/video) primitives.
-!!! note "```std::string PathToFFPROBE```"
-    Reads a clip's size, frame rate and duration before playing it.
 
-### Screen resolution
+??? note "Paths to the dependencies"
+    ```c++
+    std::string PathToPDFLATEX
+    std::string PathToCONVERT
+    std::string PathToGHOSTSCRIPT
+    std::string PathToFFMPEG  // only used by the Video and Webcam primitives
+    std::string PathToFFPROBE // also for videos, reads their size and duration
+    ```
+
+## Screen resolution
 
 All coordinates in slope are relative to the screen size. To match your screen, set the resolution on the command line, or with global variables:
 
@@ -40,10 +43,13 @@ All coordinates in slope are relative to the screen size. To match your screen, 
 ./project_exe --project_path /home/.../slope_project --resolution 500x800
 ```
 
-!!! note "```size_t ScreenResolutionWidth```"
-!!! note "```size_t ScreenResolutionHeight```"
+??? note "Resolution variables"
+    ```c++
+    size_t ScreenResolutionWidth
+    size_t ScreenResolutionHeight
+    ```
 
-### Command line
+## Command line
 
 | Flag | Effect |
 | --- | --- |
@@ -60,10 +66,10 @@ All coordinates in slope are relative to the screen size. To match your screen, 
 | ``--record`` | render the deck to an mp4 and quit, see [recording](presenter/record.md) |
 | ``--fps <n>`` | frame rate of a recording, ``30`` by default |
 | ``--record_dwell <s>`` | seconds each slide is held after its transition while recording, ``2`` by default |
-| ``--check_labels`` | at startup, report the anchor labels that are unused, duplicated, or left at their default position |
+| ``--check_labels`` | at startup, report the labels that are unused, duplicated, or left at their default position |
 | ``--rehearse`` | start with [rehearsal timings](presenter/timings.md) on |
 | ``--no_slide_numbers`` | hide the slide counter |
-| ``--auto-suggest`` | copy ``at: <free label>`` to the clipboard every time the deck is saved, see [naming a new item](placement/persistant_placement.md#a-name-for-a-new-item) |
+| ``--auto-suggest`` | copy ``at: <free label>`` to the clipboard every time the deck is saved, see [naming a new item](placement/placement.md#a-name-for-a-new-item) |
 | ``--clear_cache`` | empty the latex cache before starting |
 | ``--ignore_cache`` | rebuild everything without emptying the caches |
 | ``--seed <n>`` | fix the random seed |

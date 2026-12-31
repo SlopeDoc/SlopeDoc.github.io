@@ -4,8 +4,8 @@ title: Hot Reloading
 
 When creating the slides, text is more often edited than the rest. In order to avoid recompiling, hot reloading of an external source file is possible.
 
-!!! tip "Only useful in pure C++"
-    If you use a [deck](../../../deck/getting_started), you don't need this file. The simplest is to write the latex directly in the yaml, with [`latex:` and `formula:`](../latex#deck-format), because the deck is already hot-reloaded.
+!!! warning "Only useful in pure C++"
+    If you use a [deck](../../../deck/getting_started), you don't need this file. The simplest is to write the latex directly in the yaml, with [`latex:` and `formula:`](../latex), because the deck is already hot-reloaded.
 
 === "Json LaTeX source"
 

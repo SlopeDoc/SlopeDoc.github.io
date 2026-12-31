@@ -2,52 +2,52 @@
 title: C++ objects
 ---
 
-## Registering C++ objects
-
 Anything the deck cannot express (computed geometry, quantities, a simulation step) is defined in C++ and registered under a name, then placed by the deck with `object: name`.
 
 Use C++ objects for the computation, not for the animation details. For a value you only want to tune, use a [parameter](../../live/params). For the shape of a motion, use a [snippet](../../live/snippets).
 
-```c++
-    auto spot = Mesh::Add("spot.obj");
-    spot->updater = [](TimeObject t){ /* ... */ }; // configure animation
-    deck.registerObject("wobbly_spot",spot);
+```c++ title="main.cpp"
+auto spot = Mesh::Add("spot.obj");
+spot->updater = [](TimeObject t){ /* ... */ }; // configure animation
+deck.registerObject("wobbly_spot",spot);
 ```
 
-`registerObject` accepts several forms:
+??? note "Forms of `registerObject`"
+    ```c++
+    registerObject(name, std::function<PrimitiveInSlide()>) // factory, primitive + state
+    registerObject(name, std::function<PrimitivePtr()>) // factory, default state
+    registerObject(name, PrimitivePtr) // already built
+    registerObject(name, PrimitiveInSlide) // already built
+    registerObject(name, PrimitiveGroup) // (or its factory) several primitives placed together
+    ```
 
-!!! note "```registerObject(name, std::function<PrimitiveInSlide()>)```: factory, primitive + state"
-!!! note "```registerObject(name, std::function<PrimitivePtr()>)```: factory, default state"
-!!! note "```registerObject(name, PrimitivePtr)``` / ```registerObject(name, PrimitiveInSlide)```: already-built"
-!!! note "```registerObject(name, PrimitiveGroup)``` (or its factory): several primitives placed together"
+    A factory is a function that creates the primitive. It is called only once, the first time the deck uses the name. A hot reload then uses the same primitive again, so meshes, textures and compiled latex are not rebuilt.
 
-A factory is a function that creates the primitive. It is called only once, the first time the deck uses the name. A hot reload then uses the same primitive again, so meshes, textures and compiled latex are not rebuilt.
-
-### Keeping the tunable part out of C++
+## Keeping the tunable part out of C++
 
 If you keep editing the *shape* of the motion, read it from a [snippet](../../live/snippets), so you no longer need to change the C++.
 
-### A registered shader keeps its deck inputs
+## A registered shader keeps its deck inputs
 
 You may need C++ to create a shader, for an updater, several passes or a data texture. You can still set its [`uniforms:`, `textures:` and `view:`](../../Primitives/Shader/basics#on-a-shader-registered-from-c) in the deck, on the `object:` item, as you would on a `shader:` item.
 
-```yaml
+```yaml title="deck.yaml"
 - object: field
   view: {half: 2}
   uniforms:
     - reveal          # a snippet variable, fed with no C++ in the path
 ```
 
-### Synchronizing with the deck : keyframes
+## Synchronizing with the deck : keyframes
 
-An updater that tests `t.relative_frame_number` breaks when you reorder the steps of the deck. Instead, mark the frame in the deck with a [keyframe](../deck_format#keyframes) and test it by name. The test still works when you move the keyframe:
+To start a C++ animation on a given slide, mark this slide in the deck with a [keyframe](../deck_format#keyframes) and test it by name, not by slide number. It still works when you add or move slides:
 
-```yaml
+```yaml title="deck.yaml"
 - object: wobbly_spot
 - step
 - keyframe: noise_on
 ```
 
-`afterKeyframe` is true from the marked frame on, `atKeyframe` exactly on it, `beforeKeyframe` strictly before. For an unknown label, they return false and print one warning in the terminal.
+`afterKeyframe` is true from the marked frame on, `atKeyframe` exactly on it, `beforeKeyframe` strictly before.
 
-An updater can also read the time since a keyframe, or a weight between 0 and 1, to make smooth changes instead of sudden ones, see [animation](../../Primitives/Animation#counting-from-a-keyframe).
+For smooth changes instead of sudden ones, see [animation](../../Primitives/Animation#counting-from-a-keyframe).

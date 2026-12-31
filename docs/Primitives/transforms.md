@@ -1,38 +1,60 @@
 ---
 title: Transforms
 ---
-The object to scene transform can be set with:
-``` c++ 
-    
-    auto M = Mesh::Add("bunny.obj");
-    M->localTransform = Transform::ScalePositionRotate(...);
+
+As for [2D positions](../../placement/placement), give a label to a 3D object to place it live:
+
+```yaml title="deck.yaml"
+- mesh: bunny.obj
+  id: bunny
+  at: bunny_left
+- step
+- set: bunny
+  at: bunny_right           # moves from one transform to the other
 ```
 
-To give an object a different transform on each slide, use the ```at``` method:
-``` c++ 
-    show << M->at(vec(1,1,1)) // same as at(Transform::Translation(x));
-    show << inNextFrame << M->at(vec(-1,-1,-1)); // will transition between transforms
-```
+Then press ```T``` to move the object with gizmos, and ```Ctrl+S``` to save its transform.
 
-### Persistent transform and live editing
-
-As for [persistent 2D positions](../../placement/persistant_placement), give a label to the transform to edit it live:
-``` c++
-   show << M->at("bunny");
-```
-Then press ```t``` to move the object with gizmos.
-
-Here is the transition between two slides with different persistent transforms:
+Here is the transition between two slides with different transforms:
 <video src="../../static/guizmos.mp4" muted autoplay loop controls width="100%" >
 </video>
 
+## Animated transforms
 
-### Builders
+To move an object during a slide, use `transform:`
 
-!!! note "```Transform Translation(const vec& x)```"
-!!! note "```Transform AxisAngle(scalar th, vec x)```"
-!!! note "```Transform Scale(const vec& x)```"
-!!! note "```Transform Scale(scalar s)```"
-!!! note "```Transform ScalePositionRotate(const vec& s,const vec& p,vec axis,scalar th)```"
-!!! note "```Transform ScalePositionRotate(const vec& s,const vec& p,const mat& R) ```"
-     
+```yaml title="deck.yaml"
+- mesh: bunny.obj
+  transform:
+    pos: orbit              # a snippet variable
+    scale: 2                # a number, or [x, y, z]
+    axis: [0, 1, 0]         # rotation axis, z by default
+    angle: 45               # in degrees
+```
+
+Each field can be a value or the name of a [parameter](../../live/params) or a [snippet](../../live/snippets) variable, read every frame. With `at: <label>`, `transform:` is added to the transform of the label, which you can still move with the gizmo.
+
+## In C++
+
+To set the transform of an object:
+
+``` c++ title="main.cpp"
+auto M = Mesh::Add("bunny.obj");
+M->localTransform = Transform::ScalePositionRotate(...);
+```
+
+You can also register an object with its label, so that you don't have to write `at:` in the deck:
+
+``` c++ title="main.cpp"
+deck.registerObject("bunny", M->at("bunny"));
+```
+
+??? note "Builders of `Transform`"
+    ```c++
+    Transform Translation(const vec& x)
+    Transform AxisAngle(scalar th, vec x)
+    Transform Scale(const vec& x)
+    Transform Scale(scalar s)
+    Transform ScalePositionRotate(const vec& s, const vec& p, vec axis, scalar th)
+    Transform ScalePositionRotate(const vec& s, const vec& p, const mat& R)
+    ```

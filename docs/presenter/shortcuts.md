@@ -4,7 +4,7 @@ title: Keyboard shortcuts
 
 While a presentation is running, Slope reacts to the keys below.
 
-### Navigation
+## Navigation
 
 | Key | Action |
 | --- | --- |
@@ -13,16 +13,16 @@ While a presentation is running, Slope reacts to the keys below.
 | ``↓`` down arrow | Skip to the next slide **without** transition |
 | ``Tab`` | Slide menu: jump to any slide and read [rehearsal timings](../timings) |
 
-### Interactive placement
+## Interactive placement
 
-These keys act on [persistent screen primitives](../../placement/persistant_placement).
+These keys act on [screen primitives placed with a label](../../placement/placement).
 
 | Key / mouse | Action |
 | --- | --- |
 | ``Ctrl`` + left click | Pick the primitive under the cursor. Click again on the same spot to cycle through the primitives below it |
 | drag | Move the picked primitive (light-blue guides snap it to other primitives) |
 | mouse wheel | Scale the picked primitive |
-| ``Shift``+wheel | Change the alpha of the picked primitive |
+| ``Shift``+wheel | Change the opacity of the picked primitive |
 | ``Ctrl``+wheel | Rotate the picked primitive |
 | ``H`` | Center it horizontally |
 | ``V`` | Center it vertically |
@@ -34,7 +34,7 @@ These keys act on [persistent screen primitives](../../placement/persistant_plac
 | ``T`` | Edit the transforms of 3D objects with gizmos |
 | ``B`` | Show the borders of the [viewports](../../Primitives/viewports#placing-a-viewport), and drag them to resize |
 
-### Tools & windows
+## Tools & windows
 
 | Key | Action |
 | --- | --- |
@@ -42,7 +42,7 @@ These keys act on [persistent screen primitives](../../placement/persistant_plac
 | ``D`` | Polyscope GUI |
 | ``L`` | Reload LaTeX (hot reload) |
 | ``E`` | [Editor](../../live/editor) for every hot-reloaded file |
-| ``N`` | Copy [a free label](../../placement/persistant_placement#a-name-for-a-new-item) to the clipboard, to name a new item |
+| ``N`` | Copy [a free label](../../placement/placement#a-name-for-a-new-item) to the clipboard, to name a new item |
 | ``A`` | Tuner panel: [tunable parameters](../../live/params) of the current slide, and their handles |
 | ``P`` | Screenshot (saved to ``/tmp/screenshot_*.png``) |
 | ``R`` | Reset [rehearsal timings](../timings) |

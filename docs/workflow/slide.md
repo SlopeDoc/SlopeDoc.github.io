@@ -6,7 +6,7 @@ You can create slides in full C++.
 
 A presentation has exactly one ```Slideshow``` object. You add elements to its slides with ```<<```.
 
-### Adding elements
+## Adding elements
 
 To add an element to the current slide:
 ``` c++
@@ -14,7 +14,7 @@ To add an element to the current slide:
     show << Mesh::Add("bunny.obj");
 ```
 
-### Sequencing
+## Sequencing
 
 To make elements appear one after the other, use ```inNextFrame```:
 
@@ -31,7 +31,7 @@ To remove an object in the next slide, use ```>>```:
 ```
 
 
-### New slide
+## New slide
 
 To start a new, empty slide, use ```newFrame```:
 

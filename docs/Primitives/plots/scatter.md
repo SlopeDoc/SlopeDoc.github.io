@@ -2,23 +2,16 @@
 title: Scatter
 ---
 
-A simple scatter plot, over a [board](../board).
+A simple scatter plot, over a [board](../board):
 
-```c++
-show << Board::Add("conv")->at("figure")
-     << Scatter::Add("points", "conv", "residuals.csv");
+```yaml title="deck.yaml"
+- scatter: samples      # "board: conv" implied, the last board declared
+  data: residuals.csv   # one source: data, values, points
+  size: 6
+  caption: measured
 ```
 
-## Sources
-
-!!! note "```c++ Scatter::Add(name, board, ...)```"
-    ```c++
-    Scatter::Add("s", fig, points);            // vector<vec2>
-    Scatter::Add("s", fig, "residuals.csv");   // two columns, re-read on save
-    Scatter::Add("s", fig, ys, vec2(0, 10));   // values on a grid
-    ```
-
-Points outside the range are not drawn.
+`points:` is a list of `[x, y]`, and `values:` a list of numbers over an optional `span: [min, max]`. Points outside the range are not drawn.
 
 ## Settings
 
@@ -32,14 +25,17 @@ Like a curve, a scatter appears from left to right, and `caption` is its text in
 [legend](../board#the-legend). You can change these settings in the same
 [three ways](../board#setting-a-value) as those of a board.
 
-The marks are drawn with ImGui, so a scatter has no shader and no `views/*.glsl` file
-to edit.
+Unlike a curve, a scatter has no shader to edit.
 
-## Deck format
+## In C++
 
-```yaml
-- scatter: samples      # "board: conv" implied, the last board declared
-  data: residuals.csv   # one source: data, values, points
-  size: 6
-  caption: measured
+```c++ title="main.cpp"
+deck.registerObject("points", Scatter::Add("points", "conv", "residuals.csv"));
 ```
+
+??? note "```c++ Scatter::Add(name, board, ...)```"
+    ```c++
+    Scatter::Add("s", fig, points);            // vector<vec2>
+    Scatter::Add("s", fig, "residuals.csv");   // two columns, re-read on save
+    Scatter::Add("s", fig, ys, vec2(0, 10));   // values on a grid
+    ```

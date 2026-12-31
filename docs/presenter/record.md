@@ -19,9 +19,7 @@ transition, the slide stays on screen for a few seconds with its animations runn
 | `--fps <n>` | frame rate of the video | 30 |
 | `--record_dwell <s>` | seconds each slide is held after its transition | 2 |
 
-The video is encoded with `ffmpeg`
-(`PathToFFMPEG`, see [options](../../options)) as h264. A
-[camera flight](../../Primitives/camera) is not recorded, and the view of the slide is
-used directly, as in a [PDF export](../export).
+The video needs [`ffmpeg`](../../options#paths-to-dependencies). As in a [PDF export](../export),
+the [camera](../../Primitives/camera) goes directly to the view of the slide, without flying to it.
 
 

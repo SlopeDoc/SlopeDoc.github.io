@@ -70,6 +70,8 @@ nav:
       - tutorial.md
       - workflow/slide.md
       - workflow/transitions.md
+      - workflow/primitives.md
+      - Primitives/Latex/dynamic.md
     - deck/python.md
   - Live authoring:
     - live/params.md
@@ -95,12 +97,9 @@ nav:
         - Primitives/Shader/advanced.md
       - Latex:
         - Primitives/Latex/latex.md
-        - Primitives/Latex/dynamic.md
         - Primitives/Latex/titles.md
       - Placement:
-        - placement/absolute.md
-        - placement/relative_placement.md
-        - placement/persistant_placement.md
+        - placement/placement.md
         - placement/tracking.md
         - placement/world_planes.md
     - Polyscope Primitives:

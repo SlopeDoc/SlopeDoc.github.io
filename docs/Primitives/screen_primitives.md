@@ -1,8 +1,6 @@
 ---
 title: Basics
 ---
-## Screen Primitives
-
 - [Image & Gif](../images)
 - [Video & Webcam](../video)
 - [Latex](../Latex/latex)
@@ -11,8 +9,17 @@ title: Basics
 - [Plots](../plots/board)
 - [Shader](../Shader/basics)
 
-Screen primitives can be placed on the screen using various 2D referential, with the ```at``` method (see [Placement](../../placement/relative_placement)).
+Screen primitives are drawn in 2D, on top of the 3D scene. In a deck, they all take the same keys:
 
-!!! note "Draw order"
-    Primitives are drawn in the order you add them to the slide, so the last one is on top. To change this order, set a depth with ```setDepth```.
+```yaml title="deck.yaml"
+- image: fig.png
+  at: fig                 # a label, to drag it with the mouse
+  alpha: 0.5              # opacity
+  rot: 20                 # rotation, in degrees
+  zoom: 1.5               # scales it on this slide
+  depth: 1                # drawn above lower depths, 0 by default
+```
 
+See [Placement](../../placement/placement) for the other ways to place them.
+
+Primitives are drawn in the order you add them to the slide, so the last one is on top. To change this order, use `depth:`, or `setDepth` in C++.

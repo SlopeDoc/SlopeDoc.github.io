@@ -15,7 +15,7 @@ pip install slope-slides
 
 The module is imported as `slope`. You need LaTeX, ImageMagick, Ghostscript and ffmpeg, as for a C++ project, see [dependencies](../../cmake#dependencies).
 
-### A minimal Python deck
+## A minimal Python deck
 
 ```python title="talk.py"
 import numpy as np
@@ -51,7 +51,7 @@ Run it with `python talk.py`. The folder of the script is the project folder, an
 
 Text, formulas, images, plots and placement stay in the deck.
 
-### Editing the script while it runs
+## Editing the script while it runs
 
 Save the script and its animations are reloaded! You can also edit it in the [in-app editor](../../live/editor).
 
@@ -64,7 +64,7 @@ def geodesics(V, F, source):
 dist = slope.cached("geodesics", geodesics, V, F, 0)
 ```
 
-### Animation
+## Animation
 
 Updaters work as in [C++](../../Primitives/Animation), with the same [parameters](../../live/params), keyframes and [snippets](../../live/snippets).
 
@@ -92,7 +92,7 @@ end
 
 `wave.map(array)` calls the snippet function on each row of an (N,) or (N, 3) array and returns the N results. The loop runs in C++, so it is much faster than calling `wave(y)` in a Python loop.
 
-### Polyscope
+## Polyscope
 
 `.pc` is the polyscope object of a primitive, as in the [polyscope Python package](https://polyscope.run/py/). Add quantities to it with the usual polyscope calls, then use `slope.AddPolyscopeQuantity` to place a quantity in the deck:
 
@@ -110,9 +110,9 @@ bunny.updater = pulse
 `update` takes the values, vectors, colors or UV coordinates of the quantity.
 
 !!! warning "Import slope before polyscope"
-    In this order, `import polyscope` uses the polyscope inside slope. The other order raises an `ImportError`.
+    Otherwise you get an `ImportError`.
 
-### What is available
+## What is available
 
 Names and arguments are the same as in C++.
 Geometry is given as numpy arrays or lists.

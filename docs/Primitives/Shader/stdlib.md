@@ -211,13 +211,13 @@ Here are the files you can include in your shaders, with their functions and sma
 
 === "colormap.glsl"
 
-    Scientific colour maps, for `t` in 0..1. The sequential ones are perceptually uniform, which means that equal steps in `t` look like equal steps in brightness. This is not true of a simple rainbow.
+    Scientific color maps, for `t` in 0..1. The sequential ones are perceptually uniform, which means that equal steps in `t` look like equal steps in brightness. This is not true of a simple rainbow.
 
     | Function | |
     | --- | --- |
     | `viridis(t)` / `magma(t)` / `inferno(t)` / `plasma(t)` / `turbo(t)` | perceptually uniform sequential maps (except turbo) |
     | `grayscale(t)` | |
-    | `coolwarm(t)` | diverging, neutral colour at `t = 0.5` |
+    | `coolwarm(t)` | diverging, neutral color at `t = 0.5` |
     | `cosinePalette(t, offset, amp, freq, phase)` | Inigo Quilez's cosine-gradient formula, tunes a whole custom scheme from four vectors |
     | `remap(v, lo, hi)` | maps `v` to 0..1 across `[lo, hi]` |
     | `signedRemap(v, amplitude)` | signed `v` to 0..1, zero at 0.5, for a diverging map |
@@ -235,7 +235,7 @@ Here are the files you can include in your shaders, with their functions and sma
 
 === "complex.glsl"
 
-    Complex arithmetic on `vec2` (x = real, y = imaginary), and domain colouring, the standard way to show a whole complex function in one picture. It includes `<colormap.glsl>`, so you can use those functions too.
+    Complex arithmetic on `vec2` (x = real, y = imaginary), and domain coloring, the standard way to show a whole complex function in one picture. It includes `<colormap.glsl>`, so you can use those functions too.
 
     | Function | |
     | --- | --- |
@@ -326,5 +326,5 @@ Here are the files you can include in your shaders, with their functions and sma
 
     Here `reveal` is the name of a keyframe of the deck. Slope adds it to the shader as a `#define`.
 
-!!! info "Include path resolution"
+??? note "Include path resolution"
     Slope looks for an `#include`d file next to the file that includes it, then in the project data path, then in this library. The library is in `Options::ShaderPath`, by default the `src/shaders/` directory, also installed under `share/slope/shaders`. You can change it with the `SLOPE_SHADER_PATH` cmake cache variable.

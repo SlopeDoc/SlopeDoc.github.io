@@ -1,43 +1,23 @@
-The way animations can be programmatically conceived is through updaters.
+---
+title: Animation
+---
 
-Every primitive has an updater, a function called at each frame that can change the primitive over time. It receives a `TimeObject`, which gives the time, the current slide and the keyframes described below.
+To make something move, write its motion in a [snippet](../../live/snippets) and use its name in the deck. It is reloaded when you save:
 
-An updater is written in C++, so you have to rebuild after each edit. To avoid this, put its constants in [parameters](../../live/params), and often the motion itself in a [snippet](../../live/snippets). Both are reloaded when you save.
-
-```cpp
-auto pc = PointCloud::Add(positions);
-pc->updater = [pc] (TimeObject t) {
-
-    if (t.relative_frame_number == 0) {
-        auto P = pc->getPoints();
-        for (auto& x : P) 
-            x(0) += std::sin(t.inner_time);
-        pc->updateCloud(P);
-    } else if (t.relative_frame_number == 1) {
-        // do something else
-    }
-};
+```lua title="snippets.lua"
+--- orbit
+return vec3(math.cos(t.from_begin), math.sin(t.from_begin), 0)
 ```
 
-If you insert a slide, all these frame numbers become wrong. To avoid them, you can replace the updater or use keyframes.
-
-You can replace the updater from a given slide on, so that you write each behavior where it starts:
-
-```cpp
-auto pc = PointCloud::Add(positions);
-pc->updater = [pc] (TimeObject t) {
-    // default behavior
-};
-show << inNextFrame << pc;
-// do stuff, create new slides, etc...
-show << pc->setUpdater([pc] (TimeObject time){
-    // new behavior starting from this frame
-});
+```yaml title="deck.yaml"
+- mesh: bunny.obj
+  transform: {pos: orbit}
 ```
 
+Here `t` gives the time, the current slide and the keyframes described below.
 
-!!! note "```TimeObject```"
-    The TimeObject given to the updater contains:
+??? note "What `t` contains"
+    `t` is called a `TimeObject` in C++. It contains:
 
     - ```from_begin``` (s) : time from start of the program
     - ```from_action``` (s) : time from last slide change
@@ -47,58 +27,89 @@ show << pc->setUpdater([pc] (TimeObject time){
     - ```transition_parameter``` : 0 to 1 across *this primitive's* own intro or outro
     - ```slide_progress``` : 0 to 1 across the whole slide change, the same for every primitive
 
-    [Shaders](../Shader/basics#following-the-talk) (as uniforms) and [snippets](../../live/snippets#built-ins) can read these fields too, under the same names.
+    [Shaders](../Shader/basics#following-the-talk) (as uniforms) and [snippets](../../live/snippets#built-ins) can read these fields too, under the same names. Only `inner_time` and `relative_frame_number` do not exist in snippets.
 
 ## Keyframes
 
-Code that tests frame numbers breaks when you insert or reorder slides. Instead, name the frame while composing the show, and test that name:
+To start an animation on a given slide, give a name to this slide in the deck, and use this name in the animation. It still works when you add or move slides:
 
-```cpp
-show << Keyframe("noise_on");
-```
-
-```cpp
-pc->updater = [pc] (TimeObject t) {
-    if (t.afterKeyframe("noise_on")) {
-        // ...
-    }
-};
+```yaml title="deck.yaml"
+- object: cloud
+- step
+- keyframe: noise_on
 ```
 
 - ```t.afterKeyframe("label")``` : true from the labeled frame on
 - ```t.atKeyframe("label")``` : true exactly on the labeled frame
 - ```t.beforeKeyframe("label")``` : true strictly before it
 
-For an unknown label, they return false and print one warning in the terminal. In a [deck](../../deck/deck_format), write `- keyframe: label`.
+If no slide has this name, they return false and you get a warning in the terminal.
 
 ### Counting from a keyframe
 
-The tests above are only true or false, so they cannot make a smooth change. Two functions measure how far you are from a keyframe:
+For a smooth change, or one in several stages, two functions measure how far you are from a keyframe:
 
-```cpp
+```c++
 int stage = std::clamp(t.slidesSinceKeyframe("build"), 0, 3);   // in slides
 scalar a  = smoothstep(t.secondsSinceKeyframe("wobble") / 0.8); // in seconds
 ```
 
-- ```t.slidesSinceKeyframe("label")``` : negative before the keyframe, 0 on it. For an unknown label, it returns a large negative value, so tests like `>= n` are false.
-- ```t.secondsSinceKeyframe("label")``` : seconds since that keyframe was **reached**, and 0 before. Use it for smooth changes rather than `from_action`, which restarts at every slide change and would restart your animation too.
+- ```t.slidesSinceKeyframe("label")``` : number of slides since the keyframe, 0 on it and negative before.
+- ```t.secondsSinceKeyframe("label")``` : seconds since that keyframe was **reached**, and 0 before. Unlike `from_action`, it is not set back to 0 at every slide.
 
-### Blending states helper
+### Moving between two states
 
-```duringKeyframe``` is a weight between 0 and 1. It goes from 0 to 1 during the transition **into** its keyframe, stays at 1 on it, and goes back to 0 during the transition **out** of it. The weights of two neighbouring keyframes always add up to 1, so you can mix two states like this:
+```duringKeyframe``` goes from 0 to 1 when you arrive on its keyframe, and back to 0 when you leave it. Use it as a weight to go smoothly from one state to another:
 
-```cpp
+```c++
 pos = rest * t.duringKeyframe("a") + moved * t.duringKeyframe("b");
 ```
 
-With one name, the weight is 1 on a single slide. With `t.duringKeyframe("from", "to")`, it is 1 from `from` to `to`. The weight of an unknown name is 0. If you write each state as an *offset* from a resting value, you don't need a weight for the resting state.
+To keep the weight at 1 over several slides, give the first and the last keyframe, `t.duringKeyframe("from", "to")`.
 
-`sinceKeyframe` goes up in the same way but never comes back down. Use it for a value that should keep its new state after the keyframe:
+`sinceKeyframe` also goes from 0 to 1, but stays at 1 afterwards. Use it for a value that should keep its new state after the keyframe:
 
-```cpp
+```c++
 alpha = t.sinceKeyframe("reveal");
 ```
 
-Both take a last argument `sequential`. With it, one weight goes back to 0 before the next one starts to rise, so two states are never mixed.
+??? note "More on the weights"
+    - The weights of two neighbouring keyframes always add up to 1. The weight of an unknown name is 0.
+    - If you write each state as an *offset* from a resting value, you don't need a weight for the resting state.
+    - Both functions take a last argument `sequential`. With it, one weight goes back to 0 before the next one starts to rise, so two states are never mixed.
+    - `slidesSinceKeyframe` returns a large negative value for an unknown name, so tests like `>= n` are false.
 
-In a snippet, you also write `t.duringKeyframe("a")`. In a shader, leave out the `t.` and write `duringKeyframe("a")`.
+All these functions exist in snippets too. For example, to move an object up at the keyframe `up`:
+
+```lua title="snippets.lua"
+--- height
+return vec3(0, 0, 0.5 * t.sinceKeyframe("up"))
+```
+
+```yaml title="deck.yaml"
+- mesh: bunny.obj
+  transform: {pos: height}
+- step
+- keyframe: up
+```
+
+In a shader, leave out the `t.` and write `sinceKeyframe("up")`.
+
+## In C++
+
+Every primitive has an updater, a function called at each frame that can change the primitive over time. It receives `t` as an argument. You have to rebuild after each edit, so to avoid this, put its constants in [parameters](../../live/params), and often the motion itself in a [snippet](../../live/snippets). Both are reloaded when you save.
+
+```c++ title="main.cpp"
+auto pc = PointCloud::Add(positions);
+pc->updater = [pc] (TimeObject t) {
+    if (t.afterKeyframe("noise_on")) {
+        auto P = pc->getPoints();
+        for (auto& x : P)
+            x(0) += std::sin(t.inner_time);
+        pc->updateCloud(P);
+    }
+};
+deck.registerObject("cloud", pc);
+```
+
+You can also test `t.relative_frame_number`, but if you insert a slide, all these frame numbers become wrong. In pure C++, you can also [replace the updater](../../workflow/primitives#updaters-and-keyframes) from a given slide on.

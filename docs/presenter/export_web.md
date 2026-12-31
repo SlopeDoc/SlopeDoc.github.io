@@ -17,11 +17,11 @@ The export needs [Emscripten](https://github.com/emscripten-core/emsdk). If Emsc
 !!! warning "The whole project folder goes in the page"
     Files that no slide uses are exported too, and anyone who has the page can extract them. If the deck uses a file from outside the folder, the export stops.
 
-### What the reader can do
+## What the reader can do
 
 The arrow keys, ``Tab`` (slide menu) and ``A`` ([tunable parameters](../live/params.md)) work as usual, and buttons appear when the mouse moves. The editor, hot reload and placement tools are off.
 
-### What will not show
+## What will not show
 
 The export ends with a list of what will not show in the page:
 

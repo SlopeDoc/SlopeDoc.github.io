@@ -24,11 +24,9 @@ Where should this point be? Which method looks better? Which color? No need to g
     --8<-- "demos/live/tuner/deck.yaml"
     ```
 
-
-
 Press ``A`` to open the **Tuner** panel. It shows the parameters used by the current slide, or all of them with the checkbox. Press ``Ctrl+S`` to save your changes to `views/params.json`, which is loaded at the next run. You can also edit this file by hand while the slides run.
 
-A name like `"group/name"` puts the parameter in a group of the panel. You can read a parameter by its name in [snippets](snippets.md), [shaders](../Primitives/Shader/basics.md#deck-format) and the deck.
+A name like `"group/name"` puts the parameter in a group of the panel. You can read a parameter by its name in [snippets](snippets.md), [shaders](../Primitives/Shader/basics.md#declaring-your-own-uniforms) and the deck.
 
 ## Types
 
@@ -44,7 +42,7 @@ A name like `"group/name"` puts the parameter in a group of the panel. You can r
 | `Params::AddVec(name, default)` | three values, and a [handle](#handles) in the scene |
 | `Params::AddDir(name, default)` | a ball to aim a unit vector with the mouse. Right click to switch between the front and the back |
 
-In a deck, each uniform of a [shader](../Primitives/Shader/basics.md#deck-format) declared with a type is also a parameter:
+In a deck, each uniform of a [shader](../Primitives/Shader/basics.md#declaring-your-own-uniforms) declared with a type is also a parameter:
 
 ```yaml title="deck.yaml"
 - shader: field.frag
@@ -74,34 +72,37 @@ void main() {
 
 You can also show a parameter on the slide, without the Tuner, to change it in front of the audience:
 
-=== "C++"
+```yaml title="deck.yaml"
+- shader: field.frag
+  uniforms:
+    center: {type: vec3, visible: handle}   # none, panel, handle or both
+```
 
-    ```c++
-    Params::setVisible("handle",  Params::Visible::Handle);  // only its handle
-    Params::setVisible("falloff", Params::Visible::Panel);   // its list, in a small window
-    // also Both, and None which is the default
-    ```
+For a parameter declared in C++:
 
-=== "Deck format"
-
-    ```yaml title="deck.yaml"
-    - shader: field.frag
-      uniforms:
-        center: {type: vec3, visible: handle}   # none, panel, handle or both
-    ```
+```c++ title="main.cpp"
+Params::setVisible("handle",  Params::Visible::Handle);  // only its handle
+Params::setVisible("falloff", Params::Visible::Panel);   // its list, in a small window
+// also Both, and None which is the default
+```
 
 ## Custom widgets
 
 For anything other than a value (e.g. a button), write your own ImGui widget and add it to a slide:
 
-```c++
-show << ImGuiWidgets::Add([]() {
+```c++ title="main.cpp"
+deck.registerObject("restart", ImGuiWidgets::Add([]() {
     if (ImGui::Button("restart"))
         restart();
-}, "simulation");
+}, "simulation"));
 ```
 
-!!! note "```ImGuiWidgets::Add(const std::function<void()>& callback,std::string window_name)```"
+```yaml title="deck.yaml"
+- object: restart
+```
+
+??? note "```ImGuiWidgets::Add(const std::function<void()>& callback,std::string window_name)```"
+    ```window_name``` is the title of the window of the widget.
 
 ## Changing a value from code
 

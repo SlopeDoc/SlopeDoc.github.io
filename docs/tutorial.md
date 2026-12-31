@@ -2,7 +2,7 @@
 title: Step by step example
 ---
 
-Let's create a simple set of slides, in the full C++ way, to illustrate the global behavior of the library.
+Let's create a simple set of slides, in the full C++ way, to show how the library works.
 
 !!! warning "Deprecated"
     Writing the slides in pure C++ gives you full control, but most slides don't need it. Use a [deck](../deck/getting_started/) instead, and keep C++ for the [objects](../deck/objects/) you show in it.
@@ -86,7 +86,7 @@ Now let's add text, by editing the latex source file, here ```text.json```:
     }
     ```
 
-The text and its width are hot-reloaded from the json file. You can also move and scale the text with the mouse, because we loaded it with a [(persistent) anchor](../placement/persistant_placement).
+The text and its width are hot-reloaded from the json file. You can also move and scale the text with the mouse, because we loaded it with a [(persistent) anchor](../placement/placement).
 
 <video src="../static/tuto2.mp4" muted autoplay loop controls width="100%" >
 </video>
@@ -94,7 +94,7 @@ The text and its width are hot-reloaded from the json file. You can also move an
 ## Animations and screen space tracking
 
 We can add a point that follows a simple trajectory:
-```cpp 
+```c++ 
     auto moon = Point::Add([] (TimeObject t) -> vec {
         float angle = t.inner_time;
         scalar r = 1.3;
@@ -103,7 +103,7 @@ We can add a point that follows a simple trajectory:
     show << moon;
 ``` 
 And a text label that follows the point:
-```cpp 
+```c++ 
     show << Latex::Add("The moon")->track([moon] () {return moon->getCurrentPos();}, vec2(0,-0.05));
 ```
 
@@ -111,7 +111,7 @@ And a text label that follows the point:
 
 A scalar field can appear at a different moment than its mesh, and you can change its own polyscope settings:
 
-```cpp
+```c++
     Vec tide = Vec::Zero(planet->getVertices().size());
     auto q = planet->pc->addVertexScalarQuantity("tide",tide);
     auto tide_plot = AddPolyscopeQuantity(q);
@@ -120,7 +120,7 @@ A scalar field can appear at a different moment than its mesh, and you can chang
 
 A simple but powerful idea is to update the scalar values and the mesh in the same updater:
 
-```cpp
+```c++
     auto verts = planet->getVertices();
 
     tide_plot->updater = [verts,planet,q,tide,moon](TimeObject t){
@@ -144,9 +144,9 @@ A simple but powerful idea is to update the scalar values and the mesh in the sa
 
 Pretty simple, right?
 
-# Full code
+## Full code
 
-```cpp
+```c++
 #include "slope.h"
 
 using namespace slope;

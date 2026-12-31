@@ -2,7 +2,7 @@
 title: Snippet objects
 ---
 
-If you want to create parameterized primitives from functions, you can and should do it by using snippets to tune their shapes as you'd like them to be, directly in a deck and with lua snippets.
+If you want to create curves and surfaces from functions, write them in lua [snippets](../../live/snippets), so you can tune their shapes while the show runs.
 
 ## Surfaces
 
@@ -24,10 +24,7 @@ end
   at: wave_transform    # a persistent transform, as for a mesh
 ```
 
-If you edit the domain or the resolution, the surface is updated in place, so you can tune the grid while the show runs.
-
-??? note "```SnippetSurface::Add(const std::string& fn,int resolution = 64)```, also taking a ```Spec```"
-    The ```Spec``` has the same fields as the deck format: ```fn```, ```u```, ```v```, ```res_u```, ```res_v```, ```closed_u```, ```closed_v``` and ```smooth```.
+If you edit the domain or the resolution, the surface changes immediately, so you can tune the grid while the show runs.
 
 ## Curves
 
@@ -48,17 +45,25 @@ end
   radius: 0.01          # left to polyscope when omitted
 ```
 
-!!! note "```SnippetCurve::Add(const std::string& fn,int resolution = 200)```, also taking a ```Spec```"
-
 ## Points
 
 A point follows a snippet variable, or stays at a position in the scene:
 
-```yaml
+```yaml title="deck.yaml"
 - point: apex           # follows the variable "apex"
 - point: [0, 0, 1]
   radius: 0.02
 ```
+
+## In C++
+
+The same objects can be created in C++, for instance to give them an [updater](../Animation), then [registered](../../deck/objects).
+
+??? note "```SnippetSurface::Add(const std::string& fn,int resolution = 64)```, also taking a ```Spec```"
+    The ```Spec``` has the same fields as the deck format: ```fn```, ```u```, ```v```, ```res_u```, ```res_v```, ```closed_u```, ```closed_v``` and ```smooth```.
+
+??? note "```SnippetCurve::Add(const std::string& fn,int resolution = 200)```, also taking a ```Spec```"
+    The ```Spec``` has the same fields as the deck format, as for a surface.
 
 <!-- <video src="../../static/snippet_objects.mp4" muted autoplay loop controls width="100%" >
 </video> -->

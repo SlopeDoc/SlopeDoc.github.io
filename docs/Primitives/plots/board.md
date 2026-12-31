@@ -7,11 +7,22 @@ When talking about math, it's hard to dodge function plots, when talking about r
 <video src="../../../static/board.mp4" muted autoplay loop controls width="100%" >
 </video>
 
-```c++
-show << Board::Add("fig", vec2(-M_PI, M_PI), vec2(-1.2, 1.2))->at("figure")
-     << inNextFrame
-     << Plot::Add("sine", "fig", [](scalar x){ return std::sin(x); })
-     << Legend::Add("fig");
+```lua title="snippets.lua"
+--- sine
+return function(x) return math.sin(x) end
+```
+
+```yaml title="deck.yaml"
+- board: fig            # the frame
+  at: figure            # a label, by default the name of the board
+  resolution: [1100, 620]
+  yrange: [-1.35, 1.35] # xrange left out: a parameter, or owned by a snippet
+  tick_font: text       # any setting of the table below
+- step
+- plot: sine            # drawn on the last board declared
+  snippet: sine
+- legend: fig           # the legend of the board "fig"
+  corner: bottom_left
 ```
 
 | Primitive | |
@@ -23,14 +34,8 @@ show << Board::Add("fig", vec2(-M_PI, M_PI), vec2(-1.2, 1.2))->at("figure")
 
 Each of these is a separate primitive, so you can make them appear and disappear when you want. To change the look of a board or a curve, edit its shader.
 
-## Adding one
-
-!!! note "```c++ Board::Add(std::string name, optional<vec2> x, optional<vec2> y, int w = 1100, int h = 620);```"
-    If you give a range here, it is fixed. If you leave it out, it is a tunable parameter.
-    `w` and `h` are the resolution of the frame, in pixels.
-
-Other primitives refer to a board by its name. In `Plot::Add("sine", "fig", f)`, the second
-argument is the board or its name. Use `setRange(x, y)` to change the view.
+Set the board of a [plot](../plot) or a [scatter](../scatter)
+with `board:`. By default, it is the last board declared above it.
 
 ## Settings
 
@@ -49,40 +54,26 @@ All the settings of a board start with its name:
 | `fig/background` `fig/grid` `fig/axis` | the rectangle, the grid lines, the axes and labels | white |
 | `fig/line_width` | pixels, the frame and axis weight | 1.8 |
 
-With latex ticks, each label has to be compiled. If the range changes every frame, use
+Compiling latex ticks takes time, so if the range changes every frame, use
 `tick_font: text`.
 
 ## Axis names and labels
 
-There are no automatic axis names. Add them yourself, as normal text.
-Use `label(primitive, at)` to attach a text to a point given in data coordinates.
+There are no automatic axis names. Add them yourself, as normal text. Use `follow:` to place an item on a point of the board, given in data coordinates:
 
-!!! note "```c++ Board::label(ScreenPrimitivePtr p, vec2 at, vec2 offset = vec2::Zero());```"
-    `at` is in data units, on a log axis too. `offset` then shifts the
-    label in screen units, so that it does not hide the point.
-
-```c++
-show << fig->label(Formula::Add("\\varepsilon_{20}"), vec2(20, 1e-4), vec2(-0.03, 0));
+```lua title="snippets.lua"
+--- last
+return vec2(2, math.sin(2))
 ```
 
-The label follows the point when the view changes, for instance with `setRange` or with a
-snippet that controls `fig/xrange`.
-
-In a deck, use `follow:` to place an item on a point of the board:
-
-```yaml
-- formula: \varepsilon_{20}
-  follow: conv.last     # a snippet section returning a point of the board
+```yaml title="deck.yaml"
+- formula: \sin 2
+  follow: fig.last      # the point "last", in the coordinates of the board "fig"
   offset: [-0.05, 0]
 ```
 
-
-
-
-
-
-
-
+The label follows the point when the view changes, for instance with a
+snippet that controls `fig/xrange`.
 
 ## Setting a value
 
@@ -95,19 +86,15 @@ this table has priority:
 | a deck key, or `settings.set` from C++ | the value is fixed, and not in the Tuner |
 | neither | the value is a [parameter](../../../live/params), which you change in the Tuner and which is saved |
 
-```lua
+```lua title="snippets.lua"
 --- fig/xrange
 -- the view, and its motion, owned by the snippet
-return vec2(-3.15 + 3.75 * t:sinceKeyframe("zoom"), 3.15)
-```
-
-```c++
-fig->settings.set("xticks", "right");   // fixed, gone from the Tuner
+return vec2(-3.15 + 3.75 * t.sinceKeyframe("zoom"), 3.15)
 ```
 
 ## The legend
 
-`Legend::Add("fig")` lists the curves and scatters of that board, in the order you
+`legend: fig` lists the curves and scatters of that board, in the order you
 declared them. Each one has a sample of its line or mark (its swatch), and its `caption`, or its name
 if it has no caption. The settings start with `fig_legend/`:
 
@@ -125,24 +112,24 @@ Boards and curves *are* [shaders](../../Shader/basics). The first time one is sh
 slope writes its shader to `views/<name>.glsl`. This file is hot-reloaded. Edit it while
 the talk runs and the figure changes when you save. Delete it to go back to the default.
 
-The uniforms are already set, with names close to the settings above. A board has
-`background`, `grid_color`, `axis_color`, `grid_step`, `axis_at` (where x = 0 and
-y = 0 fall), `line_width` and `show` (grid, axes, frame), and `iWorld()`
-gives the position in data coordinates. For the uniforms of a curve and an example, see the
-[curves](../plot#its-shader) page.
+For an example, see the [curves](../plot#its-shader) page.
 
-## Deck format
+??? note "Uniforms of a board"
+    They are already set, with names close to the settings above: `background`, `grid_color`, `axis_color`, `grid_step`, `axis_at` (the position of x = 0 and y = 0), `line_width` and `show` (grid, axes, frame). `iWorld()` gives the position in data coordinates.
 
-```yaml
-- board: fig            # the frame
-  at: figure            # placement, defaults to the board's name
-  resolution: [1100, 620]
-  yrange: [-1.35, 1.35] # xrange left out: a parameter, or owned by a snippet
-  tick_font: text       # any setting of the table above
+## In C++
 
-- legend: fig           # the legend of the board "fig"
-  corner: bottom_left
+```c++ title="main.cpp"
+auto fig = Board::Add("fig", vec2(-M_PI, M_PI), vec2(-1.2, 1.2));
+fig->settings.set("yticks", "right");   // fixed, gone from the Tuner
+deck.registerObject("fig", fig);
 ```
 
-Set the board of a [plot](../plot#deck-format) or a [scatter](../scatter#deck-format)
-with `board:`. By default, it is the last board declared above it.
+Other primitives refer to a board by its name. In `Plot::Add("sine", "fig", f)`, the second
+argument is the board or its name. Use `setRange(x, y)` to change the view.
+
+??? note "```c++ Board::Add(std::string name, optional<vec2> x, optional<vec2> y, int w = 1100, int h = 620);```"
+    If you give a range here, it is fixed. If you leave it out, it is a tunable parameter.
+    `w` and `h` are the resolution of the frame, in pixels.
+
+To attach a label with `Board::label` or show a `Legend`, see [pure C++](../../../workflow/primitives#code-and-plots).

@@ -9,31 +9,10 @@ You need to express something that would require control over literally every pi
 
 Slope has ShaderToy-style shaders and basic GPU computing, all hot-reloaded!
 
-=== "C++"
-
-    ```c++ title="main.cpp"
-    #include "slope.h"
-    using namespace slope;
-
-    Slideshow show;
-
-    int main(int argc, char** argv) {
-        show.init("shader_demo", argc, argv);
-        show << Shader::FromFile("plasma.frag")->at(CENTER);
-        show.run();
-        return 0;
-    }
-    ```
-
-=== "Deck format"
-    In a deck, you can only create simple fragment shaders.
-
-    ```yaml title="deck.yaml"
-    slides:
-      - frame:
-          - shader: plasma.frag
-            at: screen
-    ```
+```yaml title="deck.yaml"
+- shader: plasma.frag
+  at: screen
+```
 
 ```glsl title="plasma.frag"
 void main() {
@@ -45,7 +24,6 @@ void main() {
     fragColor = vec4(0.5 + 0.5 * sin(v * 1.5707 + vec3(0.0, 2.0, 4.0)), 1.0);
 }
 ```
-
 
 ## Writing the shader itself
 
@@ -86,54 +64,14 @@ To make a smooth change at a [keyframe](../../Animation#keyframes), use the same
 vec3 color = mix(vec3(0.5), vec3(1, 0, 0), sinceKeyframe("result"));
 ```
 
-For anything longer, compute a value in a [snippet](../../../live/snippets) and read it as a uniform, see [uniforms by name](#a-uniform-fed-by-a-value-that-already-exists).
+For anything longer, compute a value in a [snippet](../../../live/snippets) and read it as a uniform, see [below](#reading-a-value-that-already-exists).
 
-## How to declare your own Uniforms
+## Declaring your own uniforms
 
-Declare `uniform float radius;` in the shader, then set a fixed value from C++:
+In a deck, a `shader:` item sets the inputs of the shader, which are its
+uniforms, its textures, and the region of the plane it draws:
 
-```c++
-fx->set("radius", 0.3f);
-```
-
-or bind it to a function, called every frame:
-
-```c++
-fx->bind("radius", [&]{ return slider_value; });
-```
-
-`set`/`bind` accept `float`, `int`, `vec2`, `vec` (vec3) and `RGBA` (vec4).
-
-You can also give `bind` **only a name**. The uniform then takes the value of the [parameter or snippet variable](../../../live/snippets) with that name:
-
-```c++
-fx->bind("reveal");                          // uniform <- the value called "reveal"
-fx->bind({"show_field", "show_basin"});      // several at once
-```
-
-This works for values with 1 to 4 components, from `float` to `vec4`. A name in a deck, described below, works in the same way.
-
-!!! tip "Unknown names never throw"
-    If the shader does not declare a uniform that you set, nothing happens and there is no error. So you can add and remove uniforms freely while you edit the shader live.
-
-## Sharing code with `#include`
-
-```glsl
-#include "sdf.glsl"       // next to the including file, else the project data path
-#include <colormap.glsl>  // the shader stdlib
-```
-
-The text of the file is copied in place of the `#include` line, before the shader is compiled. You can use `#pragma once`. Files that include each other in a loop give an error.
-
-
-## Deck format
-
-In a [deck](../../../deck/deck_format), a `shader:` item sets the inputs of the shader, which are its
-uniforms, its textures, and the region of the plane it draws. This is enough for most shaders
-with a single pass, without any C++. For several passes, feedback from the previous frame
-(ping-pong) or storage buffers, use [C++](../advanced).
-
-```yaml
+```yaml title="deck.yaml"
 - shader: sky.frag
   resolution: [900, 600]
   uniforms:
@@ -160,6 +98,26 @@ optional. A parameter with bounds is shown as a slider, otherwise as a field you
 value per element. Don't forget the quotes. Without them, yaml reads the brackets as a list,
 so write `{type: "vec3[8]", default: [...]}`.
 
+??? tip "Unknown names never throw"
+    If the shader does not declare a uniform that you set, nothing happens and there is no error. So you can add and remove uniforms freely while you edit the shader live.
+
+### Reading a value that already exists
+
+An entry with **no type** takes the value of the [snippet variable](../../../live/snippets) or
+[parameter](../../../live/params) with that name. This is the simplest way to send a value
+computed elsewhere to a shader:
+
+```yaml title="deck.yaml"
+- shader: field.frag
+  id: fx
+  uniforms:
+    - center                   # a snippet variable, or a parameter, already declared
+    - radius
+    speed: {type: float, default: 1.0, max: 5}   # the typed form still applies
+```
+
+## Textures
+
 Each entry of `textures:` loads an image file. Declare a sampler with the same name in the
 shader to read it:
 
@@ -170,29 +128,15 @@ uniform vec2      noise_size;   // optional, its size in pixels
 
 `filter` is `linear` (default) or `nearest`, `wrap` is `clamp` (default) or `repeat`.
 
-Only image files work here, apart from [snippet textures](#snippet-textures).
+A texture can also come from a lua function instead of an image file, see [snippet functions in
+shaders](../../../live/snippets#snippet-functions-in-shaders).
 
-### A uniform fed by a value that already exists
-
-An entry with **no type** takes the value of the [snippet variable](../../../live/snippets) or
-[parameter](../../../live/params) with that name. This is the simplest way to send a value
-computed elsewhere to a shader:
-
-```yaml
-- shader: field.frag
-  id: fx
-  uniforms:
-    - center                   # a snippet variable, or a parameter, already declared
-    - radius
-    speed: {type: float, default: 1.0, max: 5}   # the typed form still applies
-```
-
-### `view` : the shader's world space
+## `view` : the shader's world space
 
 `view:` sets which region of the plane the shader draws. Slope then knows which point each
 pixel shows, so you can for instance place a label on a point of the shader:
 
-```yaml
+```yaml title="deck.yaml"
 - shader: field.frag
   view: {half: 4}                       # half the height it shows, in world units
 - shader: other.frag
@@ -205,9 +149,9 @@ the name of a snippet variable or a parameter, so you can animate the view.
 You can also give one interval per axis, when x and y are different quantities, as in a plot
 or a spectrogram. The two axes then have independent scales.
 
-```yaml
+```yaml title="deck.yaml"
 - shader: convergence.frag
-  view: {x: [0, 20], y: [-5, 0.5]}      # from C++: setViewRect(lo, hi)
+  view: {x: [0, 20], y: [-5, 0.5]}
 ```
 
 In both cases, `iWorld()` is the world position of the current pixel. `iPixelXY()` is the size
@@ -215,16 +159,60 @@ of one pixel in world units, for each axis, and `iPixel()` is the vertical one o
 `iPixelXY()` to compute line widths, so that lines have the same thickness whatever the scale
 of the axes.
 
-To place a label on a point *of that space*, use `tracker` or `follow:`, see the
+To place a label on a point *of that space*, use `follow:`, see the
 [tracking page](../../../placement/tracking#following-a-point-of-a-shader). This needs a
 `view:`.
 
+## Sharing code with `#include`
+
+```glsl
+#include "sdf.glsl"       // next to the including file, else the project data path
+#include <colormap.glsl>  // the shader stdlib
+```
+
+The text of the file is copied in place of the `#include` line, before the shader is compiled. You can use `#pragma once`. Files that include each other in a loop give an error.
+
+## In C++
+
+The deck is enough for most shaders with a single pass. For several passes, feedback from the previous frame
+(ping-pong) or storage buffers, create the shader in C++, see [advanced usage](../advanced), then [register](../../../deck/objects) it:
+
+```c++ title="main.cpp"
+auto fx = Shader::FromFile("field.frag");
+deck.registerObject("field", fx);
+```
+
+Declare `uniform float radius;` in the shader, then set a fixed value:
+
+```c++
+fx->set("radius", 0.3f);
+```
+
+or bind it to a function, called every frame:
+
+```c++
+fx->bind("radius", [&]{ return slider_value; });
+```
+
+`set`/`bind` accept `float`, `int`, `vec2`, `vec` (vec3) and `RGBA` (vec4).
+
+You can also give `bind` **only a name**. The uniform then takes the value of the [parameter or snippet variable](../../../live/snippets) with that name:
+
+```c++
+fx->bind("reveal");                          // uniform <- the value called "reveal"
+fx->bind({"show_field", "show_basin"});      // several at once
+```
+
+This works for values with 1 to 4 components, from `float` to `vec4`. A name in a deck works in the same way.
+
+To set the `view` with one interval per axis, use `setViewRect(lo, hi)`.
+
 ### On a shader registered from C++
 
-These three keys also work on an `object:` that is a shader created in C++, for instance
+`uniforms:`, `textures:` and `view:` also work on an `object:` that is a shader created in C++, for instance
 because it needs an updater:
 
-```yaml
+```yaml title="deck.yaml"
 - object: field
   view: {half: 2}
   uniforms:
@@ -235,8 +223,3 @@ The parameters are named after the object, not after the `id:` of the item, so t
 same on every slide that shows it. A hot reload only changes what the deck has set, and keeps what
 you bound in C++. Write these keys on one item only, otherwise you get a warning. They do
 not work on an `object:` that is a group or is not a shader.
-
-## Snippet textures
-
-A texture can also come from a lua function instead of an image file, see [snippet functions in
-shaders](../../../live/snippets#snippet-functions-in-shaders).

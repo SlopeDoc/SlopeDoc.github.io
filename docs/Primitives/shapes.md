@@ -2,64 +2,12 @@
 title: Shapes & arrows
 ---
 
-## 2D vector graphics
-
-Live vector shapes, drawn every frame: resolution independent, animatable, with a *draw-on* intro (the stroke grows along its arc length).
-
-```c++
-auto circle = Shape2D::Circle(vec2(0.5, 0.5), 0.1);
-circle->style.color = RGBA(0.8f, 0.1f, 0.1f, 1.f);
-show << circle->at("circle_label");
-```
-
-### Builders
-
-!!! note "```Shape2D::Line(a, b)``` / ```Bezier(a, control, b)``` / ```Circle(center, radius)``` / ```Rect(center, size)```"
-!!! note "```Shape2D::Add(std::vector<vec2> points, bool closed)```: any polyline"
-
-Give the coordinates of a shape in $[0,1]^2$, relative to the screen size. The shape is then centered on the position you place it at. You can place, drag and animate it like any other screen primitive.
-
-Every shape has a ```ShapeStyle```: `color`, `fill_color`, `thickness` (pixels at 1080p, scaled with the window) and `filled`.
-
-### Arrows
-
-```Arrow2D``` connects two things. Its endpoints are updated **every frame**, so the arrow follows its targets when they move or when you drag them.
-
-```c++
-show << Arrow2D::Add(Arrow2D::Attach(formula),        // a screen primitive
-                     Arrow2D::AttachLabel("target")); // a persistent label
-```
-
-An endpoint is a fixed position, a label, or a screen primitive. For a screen primitive, the arrow stops at the border of its bounding box, with a small `margin`. Each endpoint also has an `offset`, to adjust where the arrow starts and ends.
-
-| Field | Effect |
-| --- | --- |
-| `bend` | how much the arrow curves, as a fraction of its length |
-| `head` | arrowhead size, relative units |
-| `margin` | gap kept between an endpoint and its target |
-| `from.offset` / `to.offset` | shift of the attach points |
-
-### Enclosing boxes
-
-```Box2D``` draws a rectangle around other screen primitives, with some `padding`. It is updated every frame, so the box still fits when you drag its contents or when they are hot-reloaded.
-
-```c++
-auto box = Box2D::Add(theorem, formula);
-box->style.filled = true;   // filled with the background color by default,
-                            // or box->setFillColor(...)
-show << box;
-```
-
-Like any primitive, the box is drawn in the order you add it to the slide. Add it *before* its targets to draw it behind them, *after* to cover them.
-
-In a deck, arrows and boxes are the `arrow:` and `box:` items, [below](#deck-format).
-
-## Example:
+To show how things are connected, link them with arrows and put them in boxes!
 
 <video src="../../static/box_arrows.mp4" muted autoplay loop controls width="100%" >
 </video>
 
-```yaml
+```yaml title="deck.yaml"
   - frame:
       - title: The big Theorem
         at: TOP
@@ -85,26 +33,29 @@ In a deck, arrows and boxes are the `arrow:` and `box:` items, [below](#deck-for
           to: targ
 ```
 
+## Arrows
 
+An arrow connects two things. Its endpoints are updated **every frame**, so the arrow follows its targets when they move or when you drag them.
 
-## Deck format
-
-```yaml
+```yaml title="deck.yaml"
 - arrow:
     from: KR2               # an item id, a label, [x, y] on screen or [x, y, z] in the scene
     to: {follow: query_point}   # anything follow: accepts
-    bend: 0.25              # curvature, 0 being straight
+    bend: 0.25              # curvature, as a fraction of its length, 0 being straight
+    head: 0.015             # arrowhead size
+    margin: 0.01            # gap kept between an endpoint and its target
     color: "#aa0000"
-    from_offset: [0, 0.02]  # shift the attach points
+    from_offset: [0, 0.02]  # shift the attach points, also to_offset
 ```
 
-The endpoints follow their targets, so an arrow between two items stays attached
-when they move.
+If an endpoint is an item, the arrow stops just before its border, at a distance set by `margin`.
+
+## Boxes
 
 A `box:` has no position of its own. It contains items, draws a rectangle around
-them, and follows them as they move:
+them, and follows them as they move or when they are hot-reloaded:
 
-```yaml
+```yaml title="deck.yaml"
 - box:
     - latex: framed content
     - image: fig.png
@@ -112,6 +63,31 @@ them, and follows them as they move:
   pad_top: 0.06         # one side only, also pad_bot / pad_left / pad_right
   color: "#333333"      # the outline
   thickness: 2
-  filled: true          # also fill_color, alpha
+  filled: true          # with the background color, also fill_color, alpha
   id: my_box            # so operations can refer to the box itself
 ```
+
+## In C++
+
+You can also draw any vector shape. It stays sharp at any size, can be animated, and is drawn from one end to the other when it appears:
+
+```c++ title="main.cpp"
+auto circle = Shape2D::Circle(vec2(0.5, 0.5), 0.1);
+circle->style.color = Color(0.8, 0.1, 0.1);
+deck.registerObject("circle", circle);
+```
+
+The coordinates of a shape go from 0 to 1, relative to the screen size. The shape is then centered on the position you place it at. You can place, drag and animate it like any other screen primitive.
+
+Every shape has a ```ShapeStyle```: `color`, `fill_color`, `thickness` (pixels at 1080p, scaled with the window) and `filled`.
+
+??? note "Builders of `Shape2D`"
+    ```c++
+    Shape2D::Line(a, b)
+    Shape2D::Bezier(a, control, b)
+    Shape2D::Circle(center, radius)
+    Shape2D::Rect(center, size)
+    Shape2D::Add(std::vector<vec2> points, bool closed) // any polyline
+    ```
+
+For ```Arrow2D``` and ```Box2D```, see [pure C++](../../workflow/primitives#arrows-and-boxes).

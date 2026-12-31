@@ -21,7 +21,7 @@ To do so, place your 3D objects in viewports. A viewport is a part of the slide 
 
 ## Side by side
 
-```yaml
+```yaml title="deck.yaml"
 - mesh: noisy.obj
   in: before              # a new name creates the viewport
 - mesh: smooth.obj
@@ -32,7 +32,7 @@ To do so, place your 3D objects in viewports. A viewport is a part of the slide 
   below: before           # a viewport can be used like any screen item
 ```
 
-A viewport is placed at the [label](../../placement/persistant_placement) that has its name.
+A viewport is placed at the [label](../../placement/placement) that has its name.
 
 `in:` works on every 3D object, and on `object:` items too:
 
@@ -59,9 +59,9 @@ An object has the same position, color and opacity in all its viewports. To show
 
 If you press ``C`` over the viewport `left`, slope proposes the name `left` for the view. The viewport then uses this view every time. Without a saved view, the camera shows all the objects of the viewport.
 
-You can also choose the view in the deck, as for the [camera](../camera#deck-format) of the full scene:
+You can also choose the view in the deck, as for the [camera](../camera) of the full scene:
 
-```yaml
+```yaml title="deck.yaml"
 - camera: side
   in: left
   fly: 2                  # only the camera of "left" moves
@@ -69,7 +69,7 @@ You can also choose the view in the deck, as for the [camera](../camera#deck-for
 
 With `follow:`, the camera keeps a moving point at the center of the view:
 
-```yaml
+```yaml title="deck.yaml"
 - camera: close
   in: close
   follow: ball            # a 3D parameter, a snippet variable, or {object: bunny, vertex: 12}
@@ -81,7 +81,7 @@ You can still turn and zoom with the mouse.
 
 To show something next to the scene in the middle of a slide, move `main`:
 
-```yaml
+```yaml title="deck.yaml"
 - mesh: bunny.obj
 - step
 - viewport: main          # the scene moves to the label "scene_left"
@@ -97,7 +97,7 @@ To show something next to the scene in the middle of a slide, move `main`:
 
 Show an object in the full scene and in a viewport placed on top of it. A text or an arrow can follow a point seen in the viewport:
 
-```yaml
+```yaml title="deck.yaml"
 - mesh: bunny.obj
   id: bunny
   in: [main, detail]
@@ -131,16 +131,16 @@ Each viewport shows the [shadows](../shadows) of its own objects. A shader that 
 
 ## In C++ and Python
 
-```c++
-auto left = Viewport::Add("left");
-show << In(left, bunny->at("bunny_spot"));
-show << In({Viewport::Main(), left}, dragon);
-show << In(left, CameraView::Add("side", true));
-show << Viewport::Main()->at("scene_left");
+In a deck, write `in:` under the `object:` item. You only need `In` to place the parts of a group in different viewports:
+
+```c++ title="main.cpp"
+group << In(Viewport::Add("left"), bunny);
 ```
 
-In a deck, write `in:` under the `object:` item. You only need `In` to place the parts of a group in different viewports. In Python, it takes the names of the viewports:
+In Python, give the names of the viewports:
 
 ```python
 group << slope.In("left", bunny) << slope.In(["main", "right"], dragon)
 ```
+
+See also [pure C++](../../workflow/primitives#viewports).

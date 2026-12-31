@@ -4,8 +4,8 @@ title: Advanced shader usage
 
 This page describes the more advanced features that could be used to implement your more advanced GPU programs for live-demos.
 
-A program can use several shaders, called passes. They run in the order you add them to the
-slide, `show << producer << consumer`, and the `updater` of each one runs right after it has
+A program can use several shaders, called passes. Create them in C++, then [register](../../../deck/objects) them. They run in the order you add them to the
+slide, and the `updater` of each one runs right after it has
 drawn.
 
 ## Render target
@@ -50,8 +50,6 @@ Extra values beyond the declared length are ignored, and `<name>_count` is the n
 values written. A shader can only hold a few thousand floats as uniforms, so use arrays for a
 few hundred values at most. For a grid, use a texture. For more data, use a buffer.
 
-
-
 ## Textures
 
 A pass reads images through named samplers. Declare a sampler in the shader, then set its
@@ -89,8 +87,6 @@ the previous frame while it writes the current one.
 
 The number of textures per pass depends on your graphics driver. It is at least 16, and usually 32.
 One of them is reserved for the depth buffer of the scene.
-
-
 
 ### ShaderToy channels
 
@@ -188,7 +184,7 @@ CPU reads it back (only four bytes) to scale the colors.
     #include <cmath>
     using namespace slope;
 
-    Slideshow show;
+    DeckLoader deck;
 
     constexpr int   N    = 256;     // N*N particles, one texel each
     constexpr int   GRID = 128;     // density grid, GRID*GRID cells
@@ -196,7 +192,7 @@ CPU reads it back (only four bytes) to scale the colors.
     constexpr float FIX  = 4096.0f; // fixed-point scale, shared with the shaders
 
     int main(int argc, char** argv) {
-        show.init("shader_io", argc, argv);
+        deck.init("shader_io", "deck.yaml", argc, argv);
 
         // a field computed on the CPU, uploaded once as a data texture
         std::vector<float> weight(M * M);
@@ -209,7 +205,7 @@ CPU reads it back (only four bytes) to scale the colors.
 
         // pass 1 : the simulation, compute only
         auto sim = Shader::FromFile("sim.frag", N, N);
-        sim->setFloatBuffer();                    // state, not colour
+        sim->setFloatBuffer();                    // state, not color
         sim->setFilter(Shader::Filter::Nearest);  // a texel is a particle
         sim->setTextureSelf("state");             // last frame's state
         sim->setTexture("field", weight, M, M);   // the CPU field
@@ -236,10 +232,21 @@ CPU reads it back (only four bytes) to scale the colors.
             view->clearBufferData(1);
         };
 
-        show << sim << view->at(CENTER);   // producer first
-        show.run();
+        deck.registerObject("sim", sim);
+        deck.registerObject("view", view);
+        deck.run();
         return 0;
     }
+    ```
+
+=== "deck.yaml"
+
+    ```yaml title="deck.yaml"
+    slides:
+      - frame:
+          - object: sim      # producer first
+          - object: view
+            at: CENTER
     ```
 
 === "sim.frag"
