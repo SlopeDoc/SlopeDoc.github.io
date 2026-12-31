@@ -53,7 +53,8 @@ def _blocks(md: str):
 
     Blocks are separated by blank lines, fences are kept whole, and an indented
     block joins the one above it, so a tab keeps its content and a table its
-    rows. Every block then starts at column 0 and can be wrapped in a div.
+    rows. Tabs that follow each other stay together, or each one would be alone
+    in its set. Every block then starts at column 0 and can be wrapped in a div.
     """
     lines = md.split("\n")
     # a fence opens a block only when nothing else on the line uses its char,
@@ -80,7 +81,9 @@ def _blocks(md: str):
 
     out = []
     for first, last in raw:
-        if out and lines[first - 1][:1].isspace():
+        tab = lines[first - 1].startswith("=== ")
+        if out and (lines[first - 1][:1].isspace()
+                    or tab and lines[out[-1][0] - 1].startswith("=== ")):
             out[-1][1] = last
         else:
             out.append([first, last])
