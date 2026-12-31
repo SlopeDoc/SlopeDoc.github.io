@@ -4,7 +4,8 @@ title: Step by step example
 
 Let's create a simple set of slides, in the full C++ way, to illustrate the global behavior of the library.
 
-Note that the [deck way](../deck/getting_started/) is simpler and nicer to use, but the C++ way gives you complete control over everything.
+!!! warning "Deprecated"
+    Writing the slides in pure C++ gives you full control, but most slides don't need it. Use a [deck](../deck/getting_started/) instead, and keep C++ for the [objects](../deck/objects/) you show in it.
 
 ## Simple template
 

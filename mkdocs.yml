@@ -57,17 +57,20 @@ extra_css:
 
 nav:
   - index.md
-  - cmake.md
-  - options.md
-  - Interactive deck system:
-    - deck/getting_started.md
-    - deck/deck_format.md
-    - deck/objects.md
-  - C++ Workflow:
-    - tutorial.md
-    - workflow/slide.md
-    - workflow/transitions.md
-  - deck/python.md
+  - deck/getting_started.md
+  - Build & Run:
+    - cmake.md
+    - options.md
+  - Compositing:
+    - Interactive deck system:
+      - deck/deck_format.md
+      - deck/objects.md
+      - deck/settings.md
+    - Pure C++ Workflow:
+      - tutorial.md
+      - workflow/slide.md
+      - workflow/transitions.md
+    - deck/python.md
   - Live authoring:
     - live/params.md
     - live/snippets.md
