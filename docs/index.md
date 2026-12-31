@@ -13,10 +13,15 @@ Hence we propose **Slope**, a 3D slide engine built on top of [Polyscope](https:
 The goal is to allow researchers, teachers and geometry lovers to easily illustrate concepts with *pretty & interactive* 3D slides and animations.
 
 
-<video width="100%" autoplay loop muted>
-  <source src="static/slope_intro.mp4" type="video/mp4">
-  Your browser does not support the video tag.
-</video>
+=== "Live slides"
+
+    <iframe src="static/web/front.html" title="Slope live slides" allowfullscreen
+            style="width: 100%; aspect-ratio: 16/9; border: 0; display: block"></iframe>
+
+=== "Video"
+
+    <video src="static/front.mp4" poster="static/front.jpg" preload="none" muted loop controls
+           style="width: 100%; aspect-ratio: 16/9; display: block"></video>
 
 ### Main features:
 

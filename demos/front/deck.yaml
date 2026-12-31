@@ -1,0 +1,200 @@
+# The live slides of the front page.
+# Each slide flies back to the view, in case the reader turned the scene. "fly" alternates
+# between true and 1, because slope does nothing between two slides with the same camera.
+commands: commands.tex
+snippets: snippets.lua
+
+config:
+  sun: {softness: 1.5, floor: -0.85}
+
+# The bunny and its quantities come from main.cpp.
+rabbit:
+  - object: bunny
+    transform: {pos: bunny_pos, axis: [0, 0, 1], angle: bunny_turn}
+
+hero:
+  - surface: torus
+    u: [0, 6.283185]
+    v: [0, 6.283185]
+    resolution: [120, 40]
+    closed: [true, true]
+    color: "#e8a27c"
+
+# The point that moves on the torus, with its two circles.
+walk:
+  - curve: along
+    u: [0, 6.283185]
+    resolution: 120
+    closed: true
+    radius: 0.014
+    color: "#c4552d"
+  - curve: around
+    u: [0, 6.283185]
+    resolution: 60
+    closed: true
+    radius: 0.014
+    color: "#2f7f7a"
+  - point: walker
+    radius: 0.055
+    color: "#3a3a3a"
+
+slides:
+  - frame:
+      - keyframe: hello
+      - background: "#ffffff"
+      - camera: scene
+      - sun: [0.3, -1.2, 1.6]
+      - rabbit
+      - latex: Slope
+        id: name
+        scale: 3.4
+        at: name
+      - latex: Try it now!
+        id: tagline
+        scale: 1.2
+        at: tagline
+      - latex: Press $\rightarrow$
+        id: press
+        scale: 1.2
+        at: press
+
+  - frame:
+      - keyframe: grab
+      - rabbit
+      - title: 3D scenes
+        at: TOP
+
+  - frame:
+      - keyframe: heat
+      - camera: scene
+        fly: true
+      - rabbit
+      - title: Polyscope quantities, step by step algorithms
+        at: TOP
+      - latex: The heat method
+        id: heat_name
+        at: heat_name
+      - algo: heat.tex
+        id: algo
+        at: algo
+        scale: 1.1
+      - set: algo
+        focus: heat
+      - latex: \small Crane et al., \emph{Geodesics in Heat}, 2013
+        id: credit
+        at: credit
+
+      - step
+      - keyframe: flow
+      - set: algo
+        focus: flow
+
+      - step
+      - keyframe: distance
+      - set: algo
+        focus: distance
+
+  - frame:
+      - keyframe: path
+      - camera: pair
+        fly: 1
+      - title: Several views
+        at: TOP
+      - rabbit
+      - object: geodesic
+        transform: {pos: bunny_pos, axis: [0, 0, 1], angle: bunny_turn}
+      - point: ball
+        radius: 0.03
+        color: "#c4552d"
+      - viewport: main
+        at: scene_left
+      - set: bunny
+        in: [main, close]
+      - set: geodesic
+        in: [main, close]
+      - set: ball
+        in: [main, close]
+      - viewport: close
+        color: "#bbbbbb"
+        thickness: 2
+      - camera: close
+        in: close
+        follow: ball
+
+  - frame:
+      - keyframe: math
+      - camera: scene
+        fly: 1
+      - sun: [0.3, -1.2, 1.6]
+        fly: 1
+      - hero
+      - walk
+      - formula: p
+        follow: walker
+        offset: [0.025, -0.04]
+      - formula: >-
+          p = \begin{pmatrix} (R + r\cos {\color{around}v})\cos {\color{along}u} \\ (R + r\cos {\color{around}v})\sin {\color{along}u} \\ r \sin {\color{around}v} \end{pmatrix}
+        id: torus_eq
+        at: torus_eq
+      - title: \LaTeX\ that follows the geometry
+        at: TOP
+
+  - frame:
+      - keyframe: shaders
+      - camera: scene
+        fly: true
+      - title: Shaders
+        at: TOP
+      - shader: complex.frag
+        at: shader_2d
+        resolution: [780, 780]
+      - shader: gyroid.frag
+        at: shader_3d
+        resolution: [1000, 970]
+
+  - frame:
+      - keyframe: source
+      - camera: scene
+        fly: 1
+      - code: deck.yaml
+        region: source
+        id: yaml_code
+        at: yaml_code
+        font_scale: 2
+      - code: snippets.lua
+        region: ripples
+        id: lua_code
+        at: lua_code
+        font_scale: 2
+        language: python
+      - object: panel
+      - latex: \small Tweak the parameters!
+        id: tweak
+        at: tweak
+        scale: 0.75
+      - latex: \small Hot reloaded when you save
+        id: reload
+        at: reload
+        scale: 0.75
+      - title: Compositing in YAML
+        at: TOP
+      # slope:begin source
+      - surface: ripples
+        u: [-1, 1]
+        v: [-1, 1]
+        resolution: 120
+        color: "#3d8f8a"
+      - formula: h\, e^{-3r^2}\cos(wr - 3t)
+        at: ripples_eq
+      # slope:end source
+      - set: ripples
+        transform: {pos: [0.8, -0.48, -0.25], scale: 0.62}
+
+  - frame:
+      - keyframe: bye
+      - camera: scene
+        fly: true
+      - rabbit
+      - latex: \texttt{pip install slope-slides}
+        scale: 1.2
+        at: pip

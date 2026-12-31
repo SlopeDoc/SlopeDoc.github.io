@@ -1,0 +1,6 @@
+\begin{algorithmic}
+\State Solve $u - t\,\Delta u = \delta$ \slopemark{heat}
+\State $X \gets -\nabla u \,/\, |\nabla u|$ \slopemark{flow}
+\State Solve $\Delta d = \nabla \cdot X$ \slopemark{distance}
+\State \Return $d$
+\end{algorithmic}
