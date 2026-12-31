@@ -79,12 +79,15 @@ Only C++ code needs a rebuild. If you edit the deck, a snippet, a latex definiti
 
 ## Good practices
 
-The example above follows all of them:
+The example above already follows most of them:
 
 - **Compose in the deck.** Keep C++ or Python for what has to be computed.
+- **Keep the documentation open.** Press ``E`` to open the in-app [editor](../../live/editor), and check `documentation`. The panel describes the deck keys, the shader functions or the Lua functions, depending on the file you edit.
 - **Avoid hard coding.** Positions written as numbers have to be guessed, so set them live instead. Give each item its own [label](../../placement/persistant_placement) and drag it, move 3D objects with the [gizmos](../../Primitives/transforms#persistent-transform-and-live-editing) (``T``), and save the [camera](../../Primitives/camera) with ``C``. You can also edit the [viewports](../../Primitives/viewports#placing-a-viewport) and the [sun](../../Primitives/shadows#editing-a-sun) live. Press ``Ctrl+S`` to save your changes.
+- **Give each frame a [title](../../Primitives/Latex/titles).** ``Tab`` then lists them, so you can jump to any slide when someone asks a question.
 - **Animate from [keyframes](../deck_format#keyframes)**, not from slide numbers. You can then add or move slides without changing the animation.
 - **Tune while it runs.** Make a constant a [parameter](../../live/params), and a motion a [snippet](../../live/snippets).
 - **Commit the `views` folder** with your talk. It contains your positions, cameras and parameters.
+- **Prepare for the day.** Time yourself with [`--rehearse`](../../presenter/timings), and in case something goes wrong, keep a [PDF](../../presenter/export) and host a [web export](../../presenter/export_web) on your website. You can then give the talk from any browser, and people can play with your slides afterwards.
 
 Next: the [deck format](../deck_format), [registering C++ objects](../objects), or [Python decks](../python).
