@@ -19,7 +19,9 @@ state of the camera, by pressing ```C```, under a key name (must be unique), whi
 ```yaml
 - camera: side_view     # the view saved in views/side_view.json
   fly: true             # fly to it instead of cutting (default: false)
+  follow: tip           # keep a moving 3D point at the center of the view
+  in: left              # the camera of a viewport instead of the full scene
 ```
 
 A `camera:` item takes no placement. It moves the camera and draws nothing
-on the slide.
+on the slide. For `in:`, see [viewports](../viewports#cameras).

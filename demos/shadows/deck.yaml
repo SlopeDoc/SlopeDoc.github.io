@@ -1,0 +1,16 @@
+snippets: snippets.lua
+
+slides:
+  - frame:
+      - background: "#f6f1e7"
+      - camera: scene
+      - curve: trefoil
+        u: [0, 6.283185]
+        resolution: 300
+        closed: true
+        radius: 0.085
+        transform: {angle: turn}
+        color: "#e8a27c"
+      - sun: [-1, -0.4, 2]
+        softness: 0.2
+        floor: auto

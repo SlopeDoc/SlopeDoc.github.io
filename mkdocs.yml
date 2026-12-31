@@ -108,6 +108,8 @@ nav:
       - Primitives/Mesh.md
       - Primitives/snippet_objects.md
       - Primitives/camera.md
+      - Primitives/viewports.md
+      - Primitives/shadows.md
       - Primitives/quantities.md
   - Presenter tools:
     - presenter/shortcuts.md

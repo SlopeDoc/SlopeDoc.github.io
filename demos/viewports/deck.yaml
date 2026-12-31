@@ -1,0 +1,51 @@
+snippets: snippets.lua
+
+slides:
+  - frame:
+      - background: "#f6f1e7"
+      - sun: [0.5, -0.7, 1.8]
+        softness: 0.5
+        floor: auto
+      - camera: scene
+      - mesh: bunny.obj
+        id: bunny
+        normalize: true
+        transform: {axis: [1, 0, 0], angle: 90}
+        color: "#e8a27c"
+      - point: ball
+        radius: 0.11
+        color: "#3d8f8a"
+
+      # the scene makes room for three other points of view
+      - step
+      - viewport: main
+        at: scene_grid
+      - set: bunny
+        in: [main, front, side, top]
+      - set: ball
+        in: [main, front, side, top]
+      - viewport: front
+        background: "#e3eeec"
+        color: "#3a3a3a"
+      - viewport: side
+        background: "#e3eeec"
+        color: "#3a3a3a"
+      - viewport: top
+        background: "#e3eeec"
+        color: "#3a3a3a"
+
+      # a camera that follows the ball
+      - step
+      - remove: [front, side, top]
+      - viewport: main
+        at: scene_left
+      - set: bunny
+        in: [main, close]
+      - set: ball
+        in: [main, close]
+      - viewport: close
+        background: "#e3eeec"
+        color: "#3a3a3a"
+      - camera: close
+        in: close
+        follow: ball

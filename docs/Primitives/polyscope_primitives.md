@@ -5,6 +5,8 @@ title: Basics
 - [Mesh](../Mesh)
 - Curve3D
 - [Camera view](../camera)
+- [Viewports](../viewports)
+- [Shadows](../shadows)
 - [Polyscope quantities](../quantities)
 
 Polyscope primitives live in a common 3D referential.

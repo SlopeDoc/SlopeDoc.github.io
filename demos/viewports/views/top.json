@@ -1,0 +1,1 @@
+{"farClip": 40.0, "fov": 30.0, "frontDir": "X Forward", "navigateStyle": "Turntable", "nearClip": 0.005, "projectionMode": "Perspective", "upDir": "Z Up", "viewCenter": [0.0, 0.0, 0.0], "viewMat": [1.0, 0.0, -0.0, 0.0, 0.0, 0.999999500000375, 0.000999999500000375, 0, 0.0, -0.000999999500000375, 0.999999500000375, -3.7, 0.0, 0.0, 0.0, 1.0], "viewRelativeMode": "Center Relative"}

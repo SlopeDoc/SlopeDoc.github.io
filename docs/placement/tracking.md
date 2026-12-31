@@ -65,10 +65,11 @@ The name is a [snippet variable](../../live/snippets), a [tunable parameter](../
 | Components | Meaning |
 | --- | --- |
 | 3 | a point of the 3D scene, projected to the screen, like `track` above |
+| 3, with a `<viewport>.` prefix | the same point, seen in that [viewport](../../Primitives/viewports#a-close-up) |
 | 2 | a screen position, `0..1` with `y` up |
 | 2, with an `<item>.` prefix | a point of the world space of that shader |
 
-You get an error message if the prefix is not a shader, if the shader has no `view:`, if you use a 3D value in the space of a shader, or if the name does not exist. A parameter can have a dot in its name. The part before the dot is a prefix only if an item has that name.
+You get an error message if the prefix is not a shader or a viewport, if the shader has no `view:`, if you use a 3D value in the space of a shader, or if the name does not exist. A parameter can have a dot in its name. The part before the dot is a prefix only if an item has that name.
 
 !!! warning "`follow:` takes no `at:`"
     The position of the item comes from the point it follows. Use `offset:` to shift it from that point.

@@ -18,3 +18,5 @@ FetchContent_MakeAvailable(slope)
 
 add_subdirectory(code)
 add_subdirectory(plots)
+add_subdirectory(shadows)
+add_subdirectory(viewports)
