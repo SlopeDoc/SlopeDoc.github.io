@@ -2,21 +2,7 @@ snippets: snippets.lua
 
 slides:
   - frame:
-      - camera: front
-      - mesh: bunny.obj
-        at: upright
-        normalize: true
-        color: "#e8a27c"
-      - sun: [-1, -1, 2]
-        floor: auto
-      - latex: Stanford bunny
-        on: floor
-      - step
-      - camera: side
-        fly: true
-
-  - frame:
-      - camera: sphere
+      - camera: scene
       - sun: [2, -1, 2]
         floor: auto
       - surface: sphere

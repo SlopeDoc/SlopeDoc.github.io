@@ -83,7 +83,7 @@ render colors_demo          colors          colors          6.28
 render mesh_demo            mesh            mesh            4.0
 render point_cloud_demo     point_cloud     point_cloud     12.0
 render snippet_objects_demo snippet_objects snippet_objects 6.28
-render world_planes_demo    world_planes    world_planes    3.0
+render world_planes_demo    world_planes    world_planes    6.28
 
 web viewports_demo viewports viewports
 web front_demo front front

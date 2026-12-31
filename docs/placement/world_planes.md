@@ -4,9 +4,6 @@ title: World planes
 
 With `at:`, you place a screen primitive somewhere on the screen. With `on:`, you place it in the 3D scene instead, flat on a plane, so it turns with the camera and stays on whatever it is labelling:
 
-<video src="../../static/world_planes.mp4" muted autoplay loop width="100%" >
-</video>
-
 ```yaml title="deck.yaml"
 - latex: Stanford bunny
   on: floor             # a plane placed with the T gizmo
@@ -16,6 +13,9 @@ With `at:`, you place a screen primitive somewhere on the screen. With `on:`, yo
 The name works like a [label](../placement), but for a plane in the scene instead of a position on the screen. Press ```T``` to place the plane with the gizmos.
 
 You can also define the plane yourself, with an origin, a direction in the plane and a normal. Here is a tangent plane that follows a point on a sphere:
+
+<video src="../../static/world_planes.mp4" muted autoplay loop width="100%" >
+</video>
 
 ```lua title="snippets.lua"
 --- angle
