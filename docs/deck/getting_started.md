@@ -82,10 +82,9 @@ Only C++ code needs a rebuild. If you edit the deck, a snippet, a latex definiti
 The example above follows all of them:
 
 - **Compose in the deck.** Keep C++ or Python for what has to be computed.
-- **Place with the mouse.** Give each item its own [label](../../placement/persistant_placement), drag it, then press ``Ctrl+S``. A new label starts at the center of the slide.
+- **Avoid hard coding.** Positions written as numbers have to be guessed, so set them live instead. Give each item its own [label](../../placement/persistant_placement) and drag it, move 3D objects with the [gizmos](../../Primitives/transforms#persistent-transform-and-live-editing) (``T``), and save the [camera](../../Primitives/camera) with ``C``. You can also edit the [viewports](../../Primitives/viewports#placing-a-viewport) and the [sun](../../Primitives/shadows#editing-a-sun) live. Press ``Ctrl+S`` to save your changes.
 - **Animate from [keyframes](../deck_format#keyframes)**, not from slide numbers. You can then add or move slides without changing the animation.
 - **Tune while it runs.** Make a constant a [parameter](../../live/params), and a motion a [snippet](../../live/snippets).
-- **Choose your colors once.** Give them [names](../../Primitives/colors), like `palette/result`, and use these names everywhere.
 - **Commit the `views` folder** with your talk. It contains your positions, cameras and parameters.
 
 Next: the [deck format](../deck_format), [registering C++ objects](../objects), or [Python decks](../python).
