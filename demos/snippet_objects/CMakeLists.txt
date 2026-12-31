@@ -1,0 +1,2 @@
+add_executable(snippet_objects_demo main.cpp)
+target_link_libraries(snippet_objects_demo PRIVATE slope)

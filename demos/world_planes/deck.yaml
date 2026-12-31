@@ -1,0 +1,37 @@
+snippets: snippets.lua
+
+slides:
+  - frame:
+      - camera: front
+      - mesh: bunny.obj
+        at: upright
+        normalize: true
+        color: "#e8a27c"
+      - sun: [-1, -1, 2]
+        floor: auto
+      - latex: Stanford bunny
+        on: floor
+      - step
+      - camera: side
+        fly: true
+
+  - frame:
+      - camera: sphere
+      - sun: [2, -1, 2]
+        floor: auto
+      - surface: sphere
+        u: [0, 6.2832]
+        v: [-1.5708, 1.5708]
+        resolution: 200
+        closed: [true, false]
+        color: "#8fb3d9"
+      - surface: plane
+        u: [-0.6, 0.6]
+        v: [-0.6, 0.6]
+        resolution: 2
+        color: "#fff2cc"
+      - point: p
+        radius: 0.04
+        color: "#d0502a"
+      - formula: T_p S
+        on: {origin: label, u: width, normal: p}

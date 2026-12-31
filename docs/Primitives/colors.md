@@ -2,6 +2,9 @@
 title: Colors
 ---
 
+<video src="../../static/colors.mp4" muted autoplay loop width="100%" >
+</video>
+
 Anywhere Slope asks for a color, you can give it a fixed one, or a name, and then you can edit the color live:
 
 ```yaml title="deck.yaml"
@@ -18,7 +21,7 @@ You can also read a named color in a [snippet](../../live/snippets), or use it a
 ```lua title="snippets.lua"
 --- palette/spot
 local h = 0.5 + 0.5 * math.sin(t.from_begin)
-return vec4(h, 0.3, 1 - h, 1)
+return vec3(h, 0.3, 1 - h)
 ```
 
 ## Background

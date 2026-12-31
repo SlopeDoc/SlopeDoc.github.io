@@ -2,6 +2,9 @@
 title: Mesh
 ---
 
+<video src="../../static/mesh.mp4" muted autoplay loop width="100%" >
+</video>
+
 What would we do without meshes? You can load one from a file, directly in the deck:
 
 ```yaml title="deck.yaml"

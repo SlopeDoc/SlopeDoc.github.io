@@ -1,0 +1,21 @@
+snippets: snippets.lua
+
+slides:
+  - frame:
+      - camera: scene
+      - surface: wave
+        u: [-1, 1]
+        v: [-1, 1]
+        resolution: 250
+        color: "#8fb3d9"
+      - curve: loop
+        u: [0, 6.2832]
+        resolution: 600
+        closed: true
+        radius: 0.012
+        color: "#333333"
+      - point: ball
+        radius: 0.05
+        color: "#d0502a"
+      - sun: [-1, -1, 2]
+        softness: 0.2

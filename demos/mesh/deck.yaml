@@ -1,0 +1,9 @@
+slides:
+  - frame:
+      - camera: scene
+      - object: bunny
+        at: upright
+      - sun: [-1, -1, 2]
+        floor: auto
+      - step
+      - object: height

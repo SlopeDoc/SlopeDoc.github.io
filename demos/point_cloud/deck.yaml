@@ -1,0 +1,11 @@
+snippets: snippets.lua
+
+slides:
+  - frame:
+      - camera: scene
+      - cloud: scan.obj
+        at: upright
+        radius: 0.0025
+        normalize: true
+        color: [0.2, 0.4, 0.8]
+        transform: {axis: [0, 1, 0], angle: turn}

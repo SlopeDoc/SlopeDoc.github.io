@@ -1,0 +1,15 @@
+snippets: snippets.lua
+
+slides:
+  - frame:
+      - camera: scene
+      - mesh: bunny.obj
+        at: bunny
+        normalize: true
+        color: "#d08040"
+      - mesh: spot.obj
+        at: spot
+        normalize: true
+        color: palette/spot
+      - sun: [-1, -1, 2]
+        floor: auto

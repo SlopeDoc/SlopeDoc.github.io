@@ -2,6 +2,9 @@
 title: Point Clouds
 ---
 
+<video src="../../static/point_cloud.mp4" muted autoplay loop width="100%" >
+</video>
+
 What would we do without point clouds? You can load one as simple as:
 
 ```yaml title="deck.yaml"
