@@ -1,3 +1,23 @@
+[data-md-color-scheme="default"] {
+  --slope-code-bg: #fafafa;
+  --slope-note-bg: #eef2fb;
+  --slope-code-name: #00747a;
+  --slope-code-key: #0b62c4;
+}
+
+[data-md-color-scheme="slate"] {
+  --slope-code-bg: #262934;
+  --slope-note-bg: #272d42;
+  --slope-code-name: #5cc4c6;
+  --slope-code-key: #7fb0f5;
+}
+
+/* The videos and slides have a white background, soften it in the dark */
+[data-md-color-scheme="slate"] .md-typeset :is(video, iframe, img:not(.twemoji)):not(:fullscreen) {
+  border-radius: 0.2rem;
+  filter: brightness(0.88);
+}
+
 /* Column and text: about 85 to 90 characters per line */
 .md-grid {
   max-width: 66.1rem;
@@ -43,7 +63,7 @@
 /* Code */
 .md-typeset pre > code {
   padding: 0.8em 1.2em;
-  background-color: #fafafa;
+  background-color: var(--slope-code-bg);
   font-size: 0.72em;
   line-height: 1.6;
 }
@@ -57,7 +77,7 @@
   margin: 0;
   padding: 0.7em 1.35em 0;
   border-bottom: none;
-  background-color: #fafafa;
+  background-color: var(--slope-code-bg);
   font-size: 0.64em;
   font-weight: 400;
   color: var(--md-default-fg-color--light);
@@ -73,7 +93,7 @@
   padding: 0;
   border: none;
   border-radius: 0.2rem;
-  background-color: #eef2fb;
+  background-color: var(--slope-note-bg);
   font-size: 0.75rem;
 }
 
@@ -134,11 +154,11 @@
 /* Colors of the inline code, a single name is teal */
 .md-typeset :not(pre) > code:not(.highlight),
 .md-typeset code.highlight :is(.nc, .kt) {
-  color: #00747a;
+  color: var(--slope-code-name);
 }
 
 .md-typeset code.highlight .nt {
-  color: #0b62c4;
+  color: var(--slope-code-key);
 }
 
 /* The code of a link keeps the color of the link */
