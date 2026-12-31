@@ -4,7 +4,7 @@ title: Absolute
 
 The simplest way to place a screen primitive in a slide is through absolute placement (expressed in relative coordinates):
 ``` c++
-    // place at half of the width and 20% of the height, from the bottom-left
+    // place at half of the width and 20% of the height, from the top-left
     show << Image::Add("dog.png")->at(0.5,0.2); 
 ```
 

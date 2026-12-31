@@ -13,7 +13,7 @@ In order to simplify resource fetching and relative paths, multiple paths must b
 ??? note "```std::string ProjectDataPath```"
     the folder where data is read from, ```ProjectPath``` by default. When you load a file with a relative path, the path starts from this folder.
 ??? note "```std::string CachePath```"
-    Where to store the files slope generates, like latex images or the frames of a GIF. By default, in the build folder.
+    Where to store the files slope generates, like latex images. By default, the folder ```slope_cache``` next to the program.
 !!! note "```std::string ProjectViewsPath```"
     Where to store what you save while running, like [persistent positions](../placement/persistant_placement) or [camera views](../Primitives/camera). By default, slope creates a ```views``` folder in the ```ProjectPath```, so that you can commit it to git for instance.
 
@@ -21,13 +21,14 @@ You can set some other important variables in the main file.
 
 ### Paths to dependencies
 
-cmake finds the paths to the ```pdflatex```, ```convert``` and ```ffmpeg``` tools automatically, but you can change them if needed:
+Slope finds ```pdflatex```, ImageMagick, Ghostscript, ```ffmpeg``` and ```ffprobe``` automatically, even if you install them after the build. If one is not found, give its path with an environment variable: ```SLOPE_PDFLATEX```, ```SLOPE_MAGICK```, ```SLOPE_GHOSTSCRIPT```, ```SLOPE_FFMPEG``` or ```SLOPE_FFPROBE```.
+
+You can also set them in the main file:
 !!! note "```std::string PathToPDFLATEX```"
 !!! note "```std::string PathToCONVERT```"
+!!! note "```std::string PathToGHOSTSCRIPT```"
 !!! note "```std::string PathToFFMPEG```"
-    Only used by the [Video and Webcam](../Primitives/video) primitives. A name
-    without a path is looked up in ```PATH```, so a tool installed after cmake ran is
-    still found.
+    Only used by the [Video and Webcam](../Primitives/video) primitives.
 !!! note "```std::string PathToFFPROBE```"
     Reads a clip's size, frame rate and duration before playing it.
 
@@ -63,6 +64,6 @@ All coordinates in slope are relative to the screen size. To match your screen, 
 | ``--rehearse`` | start with [rehearsal timings](presenter/timings.md) on |
 | ``--no_slide_numbers`` | hide the slide counter |
 | ``--auto-suggest`` | copy ``at: <free label>`` to the clipboard every time the deck is saved, see [naming a new item](placement/persistant_placement.md#a-name-for-a-new-item) |
-| ``--clear_cache`` | empty the latex and GIF caches before starting |
+| ``--clear_cache`` | empty the latex cache before starting |
 | ``--ignore_cache`` | rebuild everything without emptying the caches |
 | ``--seed <n>`` | fix the random seed |

@@ -35,6 +35,8 @@ The goal is to allow researchers, teachers and geometry lovers to easily illustr
 - :fire: **Animation logic in hot-reloaded Lua snippets** :fire:, and values tunable live while the show runs
 - Full control over objects and animations
 - Automatic transitions
+- [Shadows](Primitives/shadows.md) in the 3D scene
+- [Several 3D views](Primitives/viewports.md) on one slide
 - Step by step code display
 - Plots drawn live: curves, scatters and log axes, from a file, a formula or your own data
 - Interactivity with ImGui widgets

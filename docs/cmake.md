@@ -9,8 +9,8 @@ Slope is designed to be easily integrated on top of any cmake project in order t
 === "In CMakeLists.txt"
     
     ```cmake linenums="1"
+    cmake_minimum_required(VERSION 3.14)
     project(slope_project)
-    cmake_minimum_required(VERSION 3.5)
         
     list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
 
@@ -38,10 +38,11 @@ Slope is designed to be easily integrated on top of any cmake project in order t
 
 - the same as [Polyscope](https://polyscope.run/about/dependencies/)
 - Imagick (```convert``` command) : Make sure that it is allowed to convert pdf to png, see [here](https://stackoverflow.com/a/53180170).
+- [Ghostscript](https://ghostscript.com/), which Imagick uses to read the pdf of the formulas.
 - ```pdflatex```
 - ```ffmpeg``` and ```ffprobe```, optional, only for the [Video and Webcam](../Primitives/video) primitives.
 
-cmake finds the [paths](../options) to Imagick, pdflatex and ffmpeg.
+Slope finds these programs by itself. If it does not, give their [paths](../options#paths-to-dependencies).
 
 On a Debian or Ubuntu machine, ```ffmpeg``` provides both tools and
 ```imagemagick``` provides ```convert```:
@@ -49,7 +50,7 @@ On a Debian or Ubuntu machine, ```ffmpeg``` provides both tools and
 
 ```
 sudo apt-get update
-sudo apt-get install -y build-essential cmake git xorg-dev libglu1-mesa-dev libgl1-mesa-dev libegl-dev libgl1-mesa-dri imagemagick texlive-latex-base texlive-latex-extra texlive-latex-recommended texlive-fonts-recommended ffmpeg
+sudo apt-get install -y build-essential cmake git xorg-dev libglu1-mesa-dev libgl1-mesa-dev libegl-dev libgl1-mesa-dri imagemagick ghostscript texlive-latex-base texlive-latex-extra texlive-latex-recommended texlive-fonts-recommended ffmpeg
 ```
 
 
@@ -76,7 +77,7 @@ highlight queries are installed with the library, under `share/slope/queries`.
 
 ```
 mkdir build && cd build
-cmake ..
+cmake .. -DCMAKE_BUILD_TYPE=Release
 make -j
 ./exe --project_path /path/to/your/project/folder
 ```

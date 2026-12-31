@@ -13,7 +13,7 @@ It is also super easy to install:
 pip install slope-slides
 ```
 
-The module is imported as `slope`. You need LaTeX, ImageMagick and ffmpeg, as for a C++ project, see [dependencies](../../cmake#dependencies).
+The module is imported as `slope`. You need LaTeX, ImageMagick, Ghostscript and ffmpeg, as for a C++ project, see [dependencies](../../cmake#dependencies).
 
 ### A minimal Python deck
 

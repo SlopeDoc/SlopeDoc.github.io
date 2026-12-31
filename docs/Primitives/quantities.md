@@ -16,7 +16,7 @@ You can do it like this:
 
     auto sf = mesh->pc->addVertexScalarQuantity("some field",V);
 
-    sf->q->setColorMap("viridis"); //access polyscope structure
+    sf->setColorMap("viridis"); // sf is the polyscope quantity
 
     auto field = AddPolyscopeQuantity(sf);
 

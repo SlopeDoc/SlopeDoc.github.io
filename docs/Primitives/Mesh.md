@@ -7,9 +7,8 @@ What would we do without meshes? You can load one either from a file or a handma
 
 ### Builders
 
-??? note "```c++ Mesh::Add(std::string path, float scale,bool smooth = true); ```"
+??? note "```c++ Mesh::Add(const std::string& path, bool smooth = true); ```"
     - ```std::string path``` if relative then look in [data path](../../options).
-    - ```float scale``` scale 
     - ```bool smooth``` polyscope shading mode (if false then visible edges)
 
 

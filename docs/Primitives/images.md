@@ -54,10 +54,7 @@ show << Gif::Add("puppy_dance.gif");
     - ```float scale``` gif scale
     - ```bool loop``` does the gif repeat (default: true)
 
-!!! warning "Warning"
-    Slope splits a gif into images, stores them in the cache and shows them one after
-    the other, which can take a lot of space. For anything longer than a few seconds,
-    use a [Video](../video) instead, which does not keep every frame in memory.
+A gif is played like a [video](../video), so a long one does not fill the memory.
 
 See the [deck format](../../deck/deck_format) for the placement keys.
 
@@ -70,7 +67,7 @@ See the [deck format](../../deck/deck_format) for the placement keys.
 ```
 
 ```yaml
-- gif: puppy_dance.gif  # every frame held as a texture
+- gif: puppy_dance.gif
   at: puppy
   fps: 10               # playback speed (default: 10)
   scale: 0.5            # default size (default: 1)

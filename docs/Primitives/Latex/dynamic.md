@@ -24,7 +24,7 @@ When creating the slides, text is more often edited than the rest. In order to a
     show << LatexLoader::Load("key1");
 
     // equivalent to LatexLoader::Load("key2")->at("key2")
-    show << LatexLoader::LoadWithKey("key2");  
+    show << LatexLoader::LoadWithAnchor("key2");
     ```
 
 In the json file, the first element is 0 for text or 1 for a formula. The second is the content. The third is optional, and is the width of the text before a line break, in pt.

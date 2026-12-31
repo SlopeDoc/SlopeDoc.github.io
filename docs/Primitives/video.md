@@ -2,7 +2,7 @@
 title: Video and Webcam
 ---
 
-Want to play a demo? Run a video! Unlike Gifs, videos are streamed using ```ffmpeg``` to avoid excessive memory usage.
+Want to play a demo? Run a video! 
 
 === "C++"
 

@@ -65,8 +65,6 @@ If your `.frag` file has no `#version` line, slope adds the declarations below a
 | `iDate` | vec4 | year, month(1-12), day, seconds since midnight |
 | `fragColor` | out vec4 | the color of the pixel, write your result here |
 
-An even smaller one, if all you want is to see the built-ins move:
-
 ## Following the talk
 
 Like all primitives, shaders have updaters that receive a TimeObject! Even better, its content is also given to the shader as uniforms, so your shaders can follow your talk smoothly!
@@ -82,7 +80,13 @@ Like all primitives, shaders have updaters that receive a TimeObject! Even bette
 | `transition_parameter` | 0 → 1 across the intro/outro |
 | `slide_progress` | 0 → 1 across the whole slide change, the same for every primitive |
 
-To react to a keyframe or to make a smooth change, compute a value in a [snippet](../../../live/snippets) and read it as a uniform, see [uniforms by name](#a-uniform-fed-by-a-value-that-already-exists).
+To make a smooth change at a [keyframe](../../Animation#keyframes), use the same functions as in an updater, without the `t.`:
+
+```glsl
+vec3 color = mix(vec3(0.5), vec3(1, 0, 0), sinceKeyframe("result"));
+```
+
+For anything longer, compute a value in a [snippet](../../../live/snippets) and read it as a uniform, see [uniforms by name](#a-uniform-fed-by-a-value-that-already-exists).
 
 ## How to declare your own Uniforms
 
@@ -116,7 +120,7 @@ This works for values with 1 to 4 components, from `float` to `vec4`. A name in 
 
 ```glsl
 #include "sdf.glsl"       // next to the including file, else the project data path
-#include <palette.glsl>   // the shader stdlib
+#include <colormap.glsl>  // the shader stdlib
 ```
 
 The text of the file is copied in place of the `#include` line, before the shader is compiled. You can use `#pragma once`. Files that include each other in a loop give an error.

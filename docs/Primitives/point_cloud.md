@@ -17,8 +17,8 @@ What would we do without point clouds? You can load one as simple as:
 
 You can add a single point, which has more features, with:
 
-!!! note "```c++ Point::Add(const vec& x,scalar radius = -1); ```"
-??? note "```c++ Point::Add(const DynamicParam& x,scalar radius = -1); ```"
+!!! note "```c++ Point::Add(const vec& x,scalar radius = 0.05); ```"
+??? note "```c++ Point::Add(const DynamicParam& x,scalar radius = 0.05); ```"
     - ```DynamicParam = std::function<vec(TimeObject)>``` a position that changes over time (a shortcut for the point's [updater](../Animation))
 ??? note "```VectorFieldQuantity Point->addVector(const vec& v)```"
     - attaches a vector to the point, see [polyscope quantities](../quantities)

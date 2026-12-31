@@ -115,6 +115,19 @@ slides:
 
 All frames share the same primitives, so a footer stays still during a slide change instead of fading out and in. A template cannot contain a `- step`.
 
+### Bonus slides
+
+Write `- bonus` between two frames to keep extra slides for the questions. The slides after it are not counted in the slide number.
+
+```yaml
+slides:
+  - frame:
+      - title: Thank you!
+  - bonus
+  - frame:
+      - title: More results
+```
+
 ### Named groups
 
 Any other top-level key defines a group of items. Write its name in a frame to insert its items there. A group is a list of items, or has `params:` and `items:` if it takes arguments:
