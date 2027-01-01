@@ -2,6 +2,8 @@
 title: Python decks
 ---
 
+<video src="../../static/live_python.mp4" muted autoplay loop playsinline width="100%"></video>
+
 Many people, in geometry and elsewhere, use Python, so here it is! 
 
 The yaml format is exactly the same, but you register the objects of the deck from a Python script instead of C++.

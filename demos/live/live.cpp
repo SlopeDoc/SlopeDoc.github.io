@@ -205,6 +205,7 @@ ImVec2 pixel(const vec& p) {
     return ImVec2((q.x / q.w + 1) / 2 * polyscope::view::windowWidth, (1 - q.y / q.w) / 2 * polyscope::view::windowHeight);
 }
 
+#ifndef LIVE_PYTHON // python.cpp has its own main
 int main(int argc, char** argv) {
     const std::string name = getenv("LIVE"), out = getenv("OUT");
     name_ = name;
@@ -277,3 +278,4 @@ int main(int argc, char** argv) {
     owned = false;
     std::_Exit(0);
 }
+#endif
