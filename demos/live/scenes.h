@@ -1,6 +1,7 @@
 if (name == "deck") {
-    editing("deck.yaml", 2.f / 1.25f);
+    editing("deck.yaml", 1.25f); // the formula fits on one line
     caret(show->file_editor.buffer.size() - 1);
+    curve = 3;
     hold(1);
     recording = true;
     hold(0.4);
@@ -12,10 +13,87 @@ if (name == "deck") {
     type("- sun: morning");
     save();
     pause(0.9);
+
+    // A new sun has a default direction, so aim it in the Tuner. One window is open at a time.
+    auto& io = ImGui::GetIO();
+    const auto press = [&](bool down) { frame(int(rnd(4, 11))); io.AddMouseButtonEvent(0, down); frame(int(rnd(4, 8))); };
+    const auto closeEditor = [&] {
+        say("Esc");
+        tap(ImGuiKey_Escape); // leaves the text
+        hold(0.35);
+        say("E");
+        tap(ImGuiKey_E);
+        hold(0.4);
+    };
+    closeEditor();
+    mouse = ImVec2(900, 800);
+    io.MouseDrawCursor = true;
+    ImGui::GetStyle().MouseCursorScale = 1.5f;
+    ImGui::GetStyle().FontScaleMain = 2.f;
+    say("A");
+    tap(ImGuiKey_A);
+    hold(0.5);
+    const auto tip = [&](const vec& d) {
+        const glm::vec3 v = glm::mat3(polyscope::view::getCameraViewMatrix()) * glm::normalize(glm::vec3(d[0], d[1], d[2]));
+        return ImVec2(ball_center.x + v.x * ball_radius, ball_center.y - v.y * ball_radius);
+    };
+    glide(tip(vec(1, -1, 2)), 0.8);
+    press(true);
+    glide(tip(vec(-0.3, -1, 1)), 1.1);
+    pause(0.15);
+    glide(tip(vec(-1, -0.2, 0.9)), 1.0);
+    press(false);
+    const vec sun = std::dynamic_pointer_cast<Params::DirEntry>(Params::registry.at("morning"))->value;
+    if ((sun - vec(-1, -0.2, 0.9).normalized()).norm() > 0.1) { std::cerr << "the mouse missed the sun\n"; std::exit(1); }
+    hold(0.4);
+    save();
+    hold(0.6);
+    say("A");
+    tap(ImGuiKey_A);
+    hold(0.3);
+    io.MouseDrawCursor = false;
+    mouse = ImVec2(-100, -100);
+    ImGui::GetStyle().FontScaleMain = 1.25f;
+
+    say("E");
+    tap(ImGuiKey_E);
+    frame(3);
+    caret(show->file_editor.buffer.size() - 1);
+    hold(0.4);
     newItem();
     type("- formula: \\|\\nabla \\phi\\| = 1\nat: eq");
     save();
-    hold(2);
+    pause(0.6);
+
+    // A new label is at the center. Ctrl+click takes it, the wheel scales it and a click drops it.
+    closeEditor();
+    mouse = ImVec2(1150, 760);
+    io.MouseDrawCursor = true;
+    const ImVec2 from(0.5f * 1920 + 12, 0.5f * 1080 + 4), to(0.805f * 1920 + 12, 0.92f * 1080 + 4);
+    glide(from, 0.7);
+    hold(0.15);
+    say("Ctrl+click");
+    io.AddKeyEvent(ImGuiKey_LeftCtrl, true);
+    io.AddKeyEvent(ImGuiMod_Ctrl, true);
+    press(true);
+    press(false);
+    io.AddKeyEvent(ImGuiMod_Ctrl, false);
+    io.AddKeyEvent(ImGuiKey_LeftCtrl, false);
+    frame(6);
+    glide(to, 1.4);
+    hold(0.25);
+    for (int i = 0; i < 5; i++) { // 1.1^5 = 1.6
+        io.AddMouseWheelEvent(0, 1);
+        frame(int(rnd(5, 9)));
+    }
+    hold(0.35);
+    press(true);
+    press(false);
+    glide(ImVec2(to.x - 330, to.y - 60), 0.6);
+    save();
+    hold(0.6);
+    io.MouseDrawCursor = false;
+    hold(1.6);
 }
 if (name == "snippets") {
     editing("snippets.lua", 2.5f);

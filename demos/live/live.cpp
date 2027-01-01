@@ -55,12 +55,25 @@ void onlyCode() {
         }
 }
 
+// Direction ball of the first sun of the Tuner, below the options, the background and the title of the group.
+// The font has its size during a frame only, so the hook measures it.
+ImVec2 ball_center;
+float ball_radius = 0;
+void findBall() {
+    const ImGuiWindow* w = ImGui::FindWindowByName("Animation parameters");
+    if (!w || !w->Active) return;
+    const float gap = ImGui::GetStyle().ItemSpacing.y, row = ImGui::GetFrameHeight();
+    ball_center = ImVec2(w->DC.CursorStartPos.x + 1.5f * row, w->DC.CursorStartPos.y + 3 * (row + gap) + 1 + gap + 1.5f * row);
+    ball_radius = 1.5f * row - 2;
+}
+
 void hook() {
     ImGui::SetWindowPos("Hot-reload files (E)", win_pos);
     ImGui::SetWindowSize("Hot-reload files (E)", win_size);
     if (ImGui::FindWindowByName("Animation parameters"))
         ImGui::SetWindowPos("Animation parameters", ImVec2(60, 60));
     show->play();
+    findBall();
     if (pane)
         onlyCode();
     if (badge_time > 0) {
@@ -156,9 +169,10 @@ void stroke(ImVec2 to, float s, float bow) {
         frame();
     }
 }
+float curve = 1; // more than 1 for paths further from a straight line
 void glide(ImVec2 to, float s) {
     const ImVec2 d(to.x - mouse.x, to.y - mouse.y);
-    const float length = std::hypot(d.x, d.y), bow = rnd(0.03f, 0.09f) * (rnd(0, 1) < 0.7f ? 1 : -1);
+    const float length = std::hypot(d.x, d.y), bow = curve * rnd(0.03f, 0.09f) * (rnd(0, 1) < 0.7f ? 1 : -1);
     s *= rnd(0.7f, 0.95f);
     if (length > 150) {
         // lands next to the target, then corrects
@@ -248,10 +262,14 @@ int main(int argc, char** argv) {
     win_pos = ImVec2(40, 40);
     win_size = ImVec2(1000, 1000);
     if (out != "-") video = new output::VideoEncoder(out, fps);
-    if (name == "deck" || name == "snippets") {
+    if (name == "deck") {
+        win_pos = ImVec2(10, 40); // the documentation ends before the bunny
+        win_size = ImVec2(845, 1000);
+    }
+    if (name == "snippets") {
         pane = true;
         win_pos = ImVec2(-277, 0);
-        win_size = ImVec2(name == "deck" ? 1067 : 1240, 1200);
+        win_size = ImVec2(1240, 1200);
     }
 #include "scenes.h"
     if (video && !video->finish()) return 1;
