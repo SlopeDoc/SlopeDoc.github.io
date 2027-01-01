@@ -12,9 +12,9 @@ fully interactively without having to recompile most of the time.
 
 A deck presentation has three parts, split by how often you edit them:
 
-- **composition** (which content, on which slide, at which position) is in a `deck.yaml` file, **hot-reloaded** while the presentation runs;
-- **animation** settings are next to it, in [tunable parameters](../../live/params) for the constants and [Lua snippets](../../live/snippets) for the logic. Both are reloaded when you save;
-- **computation** (meshes, solvers, simulation steps) stays in C++. You *register objects* to make them available in the deck. You can also write this part in [Python](../python), with the same deck. Then there is nothing to rebuild, and the script is hot-reloaded too.
+- **composition** (which content, on which slide, at which position) is in a `deck.yaml` file, **hot-reloaded** while the presentation runs.
+- **animation parameters**, define them as [tunable parameters](../../live/params) for the constants and write them [Lua snippets](../../live/snippets) for the logic. Also hot-reloaded.
+- **computation and complex animations** (meshes, solvers, simulation steps) stays [in C++](../Primitives/Animation.md). You *register objects* to make them available in the deck. You can also write this part in [Python](../python), with the same deck. Then there is nothing to rebuild, and the script is hot-reloaded too.
 
 Only C++ code needs a rebuild. If you edit the deck, a snippet, a latex definition or a saved camera, you see the change on the next frame.
 
@@ -82,8 +82,8 @@ Only C++ code needs a rebuild. If you edit the deck, a snippet, a latex definiti
 The example above already follows most of them:
 
 - **Compose in the deck.** Keep C++ or Python for what has to be computed.
-- **Keep the documentation open.** Press ``E`` to open the in-app [editor](../../live/editor), and check `documentation`. The panel describes the deck keys, the shader functions or the Lua functions, depending on the file you edit.
-- **Avoid hard coding.** Positions written as numbers have to be guessed, so set them live instead. Give each item its own [label](../../placement/placement) and drag it, move 3D objects with the [gizmos](../../Primitives/transforms) (``T``), and save the [camera](../../Primitives/camera) with ``C``. You can also edit the [viewports](../../Primitives/viewports#placing-a-viewport) and the [sun](../../Primitives/shadows#editing-a-sun) live. Press ``Ctrl+S`` to save your changes.
+- **Keep the documentation open.** Press ``E`` to open the in-app [editor](../../live/editor). You don't have to learn the API by heart, you can look at `documentation` in the app directly!
+- **Avoid hardcoding.** Positions written as numbers have to be guessed, so set them live instead. Give each item its own [label](../../placement/placement) and drag it, move 3D objects with the [gizmos](../../Primitives/transforms) (``T``), and save the [camera](../../Primitives/camera) with ``C``. You can also edit the [viewports](../../Primitives/viewports#placing-a-viewport) and the [sun](../../Primitives/shadows#editing-a-sun) live. Press ``Ctrl+S`` to save your changes.
 - **Give each frame a [title](../../Primitives/Latex/titles).** ``Tab`` then lists them, so you can jump to any slide when someone asks a question.
 - **Animate from [keyframes](../deck_format#keyframes)**, not from slide numbers. You can then add or move slides without changing the animation.
 - **Tune while it runs.** Make a constant a [parameter](../../live/params), and a motion a [snippet](../../live/snippets).

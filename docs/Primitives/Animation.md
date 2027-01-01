@@ -2,6 +2,8 @@
 title: Animation
 ---
 
+For simple animations, you can stay entierly in the deck. For more complex ones, write them in C++, see at the end of this page.
+
 To make something move, write its motion in a [snippet](../../live/snippets) and use its name in the deck. It is reloaded when you save:
 
 ```lua title="snippets.lua"
@@ -95,9 +97,9 @@ return vec3(0, 0, 0.5 * t.sinceKeyframe("up"))
 
 In a shader, leave out the `t.` and write `sinceKeyframe("up")`.
 
-## In C++
+## Complex animations in C++
 
-Every primitive has an updater, a function called at each frame that can change the primitive over time. It receives `t` as an argument. You have to rebuild after each edit, so to avoid this, put its constants in [parameters](../../live/params), and often the motion itself in a [snippet](../../live/snippets). Both are reloaded when you save.
+For complex animations, you might want to control each part of an object at each frame. To do so, every primitive has an updater, a function called at each frame that can change the primitive over time. It receives `t` as an argument. You have to rebuild after each edit, so to avoid this, put its constants in [parameters](../../live/params), and often the motion itself in a [snippet](../../live/snippets). Both are reloaded when you save.
 
 ```c++ title="main.cpp"
 auto pc = PointCloud::Add(positions);
