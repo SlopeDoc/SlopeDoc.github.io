@@ -39,9 +39,7 @@ if (name == "deck") {
     };
     glide(tip(vec(1, -1, 2)), 0.8);
     press(true);
-    glide(tip(vec(-0.3, -1, 1)), 1.1);
-    pause(0.15);
-    glide(tip(vec(-1, -0.2, 0.9)), 1.0);
+    glide(tip(vec(-1, -0.2, 0.9)), 1.5);
     press(false);
     const vec sun = std::dynamic_pointer_cast<Params::DirEntry>(Params::registry.at("morning"))->value;
     if ((sun - vec(-1, -0.2, 0.9).normalized()).norm() > 0.1) { std::cerr << "the mouse missed the sun\n"; std::exit(1); }
