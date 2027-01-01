@@ -61,7 +61,7 @@ slides:
   - frame:
       - keyframe: grab
       - rabbit
-      - title: 3D scenes
+      - title: Live 3D scenes
         at: TOP
 
   - frame:
@@ -136,7 +136,7 @@ slides:
           p = \begin{pmatrix} (R + r\cos {\color{around}v})\cos {\color{along}u} \\ (R + r\cos {\color{around}v})\sin {\color{along}u} \\ r \sin {\color{around}v} \end{pmatrix}
         id: torus_eq
         at: torus_eq
-      - title: \LaTeX\ that follows the geometry
+      - title: \LaTeX\ integration
         at: TOP
 
   - frame:
@@ -176,7 +176,7 @@ slides:
         id: reload
         at: reload
         scale: 0.75
-      - title: Compositing in YAML
+      - title: Interactive editing and demos
         at: TOP
       # slope:begin source
       - surface: ripples

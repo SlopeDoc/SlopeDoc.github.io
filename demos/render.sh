@@ -78,7 +78,7 @@ render code_demo  code   code   0.8
 render board_demo plots  board  2.0
 render shadows_demo   shadows   shadows   12.0
 render viewports_demo viewports viewports 2.5
-render front_demo     front     front     2.0
+render front_demo     front     front     3.0
 render colors_demo          colors          colors          6.28
 render mesh_demo            mesh            mesh            4.0
 render point_cloud_demo     point_cloud     point_cloud     12.0
