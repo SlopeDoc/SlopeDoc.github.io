@@ -4,9 +4,11 @@ title: Advanced shader usage
 
 This page describes the more advanced features that could be used to implement your more advanced GPU programs for live-demos.
 
-A program can use several shaders, called passes. Create them in C++, then [register](../../../deck/objects) them. They run in the order you add them to the
+A program can use several shaders, called passes. Create them in C++/Python, then [register](../../../deck/objects) them. They run in the order you add them to the
 slide, and the `updater` of each one runs right after it has
 drawn.
+
+The tables give the C++ signatures. The functions have the same names and arguments in Python, where vectors and arrays are numpy arrays. The differences are given below each table.
 
 ## Render target
 
@@ -24,10 +26,19 @@ size of the shader on the slide.
 | `void setWrap(Wrap w)` | `Wrap::Clamp` (default) or `Wrap::Repeat` |
 | `void setHidden(bool on = true)` | render every frame, but never show the result on the slide |
 
-```c++
-enum class Shader::Filter { Nearest, Linear };
-enum class Shader::Wrap   { Clamp, Repeat };
-```
+=== "C++"
+
+    ```c++
+    enum class Shader::Filter { Nearest, Linear };
+    enum class Shader::Wrap   { Clamp, Repeat };
+    ```
+
+=== "Python"
+
+    ```python
+    slope.Shader.Filter.Nearest   # or Linear
+    slope.Shader.Wrap.Clamp       # or Repeat
+    ```
 
 A hidden pass only runs if you add it to the slide. If a pass stores data for a simulation
 rather than an image, use `setFloatBuffer()` and `Filter::Nearest`.
@@ -46,6 +57,8 @@ uniform int   energies_count;   // optional, how many were written
 | `void set(const std::string& name, const std::vector<float>& v)` | upload once, also `vec2` and `vec` vectors |
 | `void bindArray(const std::string& name, std::function<std::vector<float>()> f)` | re-read every frame, like `bind` |
 
+In Python, use `fx.setArray(name, values)`. To change the values every frame, call it in the `updater`.
+
 Extra values beyond the declared length are ignored, and `<name>_count` is the number of
 values written. A shader can only hold a few thousand floats as uniforms, so use arrays for a
 few hundred values at most. For a grid, use a texture. For more data, use a buffer.
@@ -53,16 +66,24 @@ few hundred values at most. For a grid, use a texture. For more data, use a buff
 ## Textures
 
 A pass reads images through named samplers. Declare a sampler in the shader, then set its
-source from C++:
+source from C++/Python:
 
 ```glsl
 uniform sampler2D noise;
 uniform vec2      noise_size;   // optional, its size in pixels
 ```
 
-```c++
-fx->setTexture("noise", "noise.png");
-```
+=== "C++"
+
+    ```c++
+    fx->setTexture("noise", "noise.png");
+    ```
+
+=== "Python"
+
+    ```python
+    fx.setTexture("noise", "noise.png")
+    ```
 
 The two are linked by their name, like any other uniform. If the shader declares
 `<name>_size`, it receives the size of the texture.
@@ -77,6 +98,8 @@ The two are linked by their name, like any other uniform. If the shader declares
 | `void clearTexture(const std::string& name)` | unbind, freeing the texture if the pass owned one |
 | `void clearTextures()` | the same for all of them |
 | `void retainTextures(const std::vector<std::string>& names)` | drop every file-backed texture whose name is not listed |
+
+In Python, `fx.setTexture(name, array)` reads the size from the array, of shape `(h, w)` or `(h, w, comps)`. `retainTextures` exists only in C++.
 
 `comps` is the number of components per texel, 1 to 4 (R, RG, RGB, RGBA). The array versions
 read `w * h * comps` floats, row by row. If you call them again with the same size and number
@@ -114,7 +137,7 @@ layout(location = 1) out vec4 oPosition;
 | Signature | Effect |
 | --- | --- |
 | `void setTargets(int n)` | number of outputs, 1 to 4 |
-| `int targets() const` | that number |
+| `int targets() const` | that number, only in C++ |
 
 The slide always shows output 0. To read the others, use `setTexture(name, src, attachment)`
 in a later pass, or `readback(out, attachment)` from the CPU.
@@ -139,13 +162,16 @@ layout(std430, binding = 0) buffer Density { uint density[]; };
 | `void shareBuffer(int binding, const ShaderPtr& src, int src_binding)` | use the buffer of another pass |
 | `void clearBuffer(int binding)` | stop using this buffer. Its memory is freed when no pass uses it |
 
+In Python, `setBuffer(binding, array)` sends the bytes of the array, so its `dtype` must be the type declared in the shader.
+`readBuffer(binding, array)` fills an array that you have already created.
+
 If the size does not change, `setBuffer` reuses the same memory, so you can call it every
 frame. What a pass writes is visible to the later passes of the same frame, and to
 `readBuffer` (slope issues a memory barrier after every draw).
 
 With `shareBuffer`, two passes use the same buffer, with no copy. Add the pass that writes it
 to the slide first, and create its buffer at `src_binding` before you share it. You can then
-read the buffer in C++ from either pass, even if the shader does not declare it.
+read the buffer in C++/Python from either pass, even if the shader does not declare it.
 
 Core GLSL has `atomicAdd`, `atomicMin`, `atomicMax`, `atomicExchange` and
 `atomicCompSwap` on `uint` and `int`, but nothing on `float`. To add up real
@@ -160,6 +186,8 @@ stays well under 2³², because there is no error if it overflows.
 | `bool readback(std::vector<float>& out, int attachment = 0) const` | the whole output, 4 floats per texel, row by row from the bottom. `false` if nothing has been rendered yet |
 | `RGBA readbackMean(int attachment = 0) const` | the mean of the output |
 | `RGBA readbackPixel(int x, int y, int attachment = 0) const` | one texel |
+
+In Python, `readback()` returns an array of shape `(h, w, 4)` with the first row on top, or `None` if nothing has been rendered yet.
 
 Values from an 8-bit target are between 0 and 1, values from a float target are exact. These
 three functions wait until the GPU has finished. If you call them every frame, this wait costs
@@ -237,6 +265,60 @@ CPU reads it back (only four bytes) to scale the colors.
         deck.run();
         return 0;
     }
+    ```
+
+=== "talk.py"
+
+    ```python
+    import numpy as np
+    import slope
+
+    N = 256        # N*N particles, one texel each
+    GRID = 128     # density grid, GRID*GRID cells
+    M = 64         # the CPU field's resolution
+    FIX = 4096.    # fixed-point scale, shared with the shaders
+
+    deck = slope.DeckLoader()
+    deck.init("shader_io", "deck.yaml")
+
+    # a field computed on the CPU, uploaded once as a data texture
+    x = (np.arange(M) + 0.5) / M * 2 - 1
+    weight = np.exp(-6 * (x[None, :]**2 + x[:, None]**2)).astype(np.float32)
+
+    # pass 1 : the simulation, compute only
+    sim = slope.Shader.FromFile("sim.frag", N, N)
+    sim.setFloatBuffer()                          # state, not color
+    sim.setFilter(slope.Shader.Filter.Nearest)    # a texel is a particle
+    sim.setTextureSelf("state")                   # last frame's state
+    sim.setTexture("field", weight)               # the CPU field
+    sim.setHidden()
+    sim.allocBuffer(0, GRID * GRID * 4)           # density grid, 4 bytes per uint
+    sim.allocBuffer(1, 4)                         # peak density
+    sim.set("uAttract", 0.35)
+
+    # pass 2 : the view, reading what pass 1 filled
+    view = slope.Shader.FromFile("view.frag", 900, 900)
+    view.shareBuffer(0, sim, 0)   # one grid, two passes, no copy
+    view.shareBuffer(1, sim, 1)   # read from Python below, never declared in view.frag
+
+    peak = 1.
+    raw = np.zeros(1, dtype=np.uint32)
+    view.bind("uPeak", lambda: peak)
+
+    # last updater of the frame : read the reduction, then zero both
+    # accumulators for the next one
+    def reduce(t):
+        global peak
+        view.readBuffer(1, raw)                   # 4 bytes across the bus
+        peak = 0.95 * peak + 0.05 * max(1., raw[0] / FIX)
+        view.clearBufferData(0)
+        view.clearBufferData(1)
+
+    view.updater = reduce
+
+    deck.registerObject("sim", sim)
+    deck.registerObject("view", view)
+    deck.run()
     ```
 
 === "deck.yaml"

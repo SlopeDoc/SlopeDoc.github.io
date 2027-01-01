@@ -34,9 +34,9 @@ To move an object during a slide, use `transform:`
 
 Each field can be a value or the name of a [parameter](../../live/params) or a [snippet](../../live/snippets) variable, read every frame. With `at: <label>`, `transform:` is added to the transform of the label, which you can still move with the gizmo.
 
-## In C++
+## In C++/Python
 
-To set the transform of an object:
+To set the transform of an object in C++:
 
 ``` c++ title="main.cpp"
 auto M = Mesh::Add("bunny.obj");
@@ -45,9 +45,17 @@ M->localTransform = Transform::ScalePositionRotate(...);
 
 You can also register an object with its label, so that you don't have to write `at:` in the deck:
 
-``` c++ title="main.cpp"
-deck.registerObject("bunny", M->at("bunny"));
-```
+=== "C++"
+
+    ``` c++ title="main.cpp"
+    deck.registerObject("bunny", M->at("bunny"));
+    ```
+
+=== "Python"
+
+    ```python title="talk.py"
+    deck.registerObject("bunny", M.at("bunny"))
+    ```
 
 ??? note "Builders of `Transform`"
     ```c++

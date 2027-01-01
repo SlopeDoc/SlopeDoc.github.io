@@ -12,6 +12,8 @@ Run your project with `--export_web` to turn it into a web page. [Here is an exa
 
 It writes `project_exe.html` in the current folder. If the page is larger than 50 MB, it writes a folder `project_exe_web/` instead, which only opens from a web server.
 
+It works for C++ decks only, not for [Python](../deck/python.md) decks.
+
 The export needs [Emscripten](https://github.com/emscripten-core/emsdk). If Emscripten is missing, the export prints the commands to install it. The first export takes a few minutes.
 
 !!! warning "The whole project folder goes in the page"

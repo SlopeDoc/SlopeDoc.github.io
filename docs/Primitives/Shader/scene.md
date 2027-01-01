@@ -63,4 +63,4 @@ void main() {
 ```
 
 ??? note "When you need to activate the depth buffer"
-    To know if a shader needs the depth buffer, slope looks for these functions in the text of the shader, but not in the files it includes. If you only call `visibleOverScene` in a file of your own that you `#include`, slope does not see it. In that case, call `shader->useSceneDepth()` once from C++.
+    To know if a shader needs the depth buffer, slope looks for these functions in the text of the shader, but not in the files it includes. If you only call `visibleOverScene` in a file of your own that you `#include`, slope does not see it. In that case, call `shader->useSceneDepth()` once from C++, or `shader.useSceneDepth()` from Python.

@@ -12,6 +12,12 @@ Where should this point be? Which method looks better? Which color? No need to g
     --8<-- "demos/live/tuner/main.cpp"
     ```
 
+=== "talk.py"
+
+    ```python
+    --8<-- "demos/live/tuner/talk.py"
+    ```
+
 === "snippets.lua"
 
     ```lua
@@ -30,13 +36,15 @@ A name like `"group/name"` puts the parameter in a group of the panel. You can r
 
 ## Types
 
-| C++ | In the Tuner |
+In Python, write `slope.Params.Add(...)`, with the same arguments.
+
+| C++/Python | In the Tuner |
 | --- | --- |
 | `Params::Add(name, default, min, max)` | a slider, or a value to drag if there are no bounds |
 | `Params::AddAtLeast(name, default, min)` | the same, with a minimum only |
 | `Params::AddInt(name, default, min, max)` | the same, for an integer |
 | `Params::AddBool(name, default)` | a checkbox |
-| `Params::AddEnum(name, {choices...}, default)` | a list of names, read with `falloff.is("smooth")`, or as an index in Lua |
+| `Params::AddEnum(name, {choices...}, default)` | a list of names, read with `falloff.is("smooth")` (`falloff.is_("smooth")` in Python), or as an index in Lua |
 | `Params::AddColor(name, default)` | a color picker |
 | `Params::AddVec2(name, default)` | two values, and a [handle](#handles) on the screen |
 | `Params::AddVec(name, default)` | three values, and a [handle](#handles) in the scene |
@@ -78,17 +86,27 @@ You can also show a parameter on the slide, without the Tuner, to change it in f
     center: {type: vec3, visible: handle}   # none, panel, handle or both
 ```
 
-For a parameter declared in C++:
+For a parameter declared in C++/Python:
 
-```c++ title="main.cpp"
-Params::setVisible("handle",  Params::Visible::Handle);  // only its handle
-Params::setVisible("falloff", Params::Visible::Panel);   // its list, in a small window
-// also Both, and None which is the default
-```
+=== "C++"
+
+    ```c++ title="main.cpp"
+    Params::setVisible("handle",  Params::Visible::Handle);  // only its handle
+    Params::setVisible("falloff", Params::Visible::Panel);   // its list, in a small window
+    // also Both, and None which is the default
+    ```
+
+=== "Python"
+
+    ```python title="talk.py"
+    slope.Params.setVisible("handle", slope.Params.Visible.Handle)   # only its handle
+    slope.Params.setVisible("falloff", slope.Params.Visible.Panel)   # its list, in a small window
+    # also Both, and None_ which is the default
+    ```
 
 ## Custom widgets
 
-For anything other than a value (e.g. a button), write your own ImGui widget and add it to a slide:
+For anything other than a value (e.g. a button), write your own ImGui widget in C++ and add it to a slide:
 
 ```c++ title="main.cpp"
 deck.registerObject("restart", ImGuiWidgets::Add([]() {
@@ -112,3 +130,5 @@ deck.registerObject("restart", ImGuiWidgets::Add([]() {
 | `Params::drive(name, value)` | the same, with a json value |
 | `Params::setDefault(name, value)` | changes the default value. A saved or edited value is still used first |
 | `Params::valueOf(name)` | reads the value |
+
+In Python, use `radius.set(0.4)` or `slope.Params.write("radius", 0.4)` to set a value, and `slope.Params.read("radius")` to read it.

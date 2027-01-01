@@ -129,7 +129,7 @@ Write a `- viewport:` item only if you want to change one of these settings:
 
 Each viewport shows the [shadows](../shadows) of its own objects. A shader that reads the 3D camera uses the camera of the full scene.
 
-## In C++ and Python
+## In C++/Python
 
 In a deck, write `in:` under the `object:` item. You only need `In` to place the parts of a group in different viewports:
 

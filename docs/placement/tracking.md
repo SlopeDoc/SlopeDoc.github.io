@@ -19,7 +19,7 @@ In a deck, use `follow:`
   follow: {object: bunny, vertex: 1520}   # a vertex of a mesh, cloud or curve
 ```
 
-The name is a [snippet variable](../../live/snippets), a [tunable parameter](../../live/params), or a [function written in C++](#in-c). It can be a point of the scene or of the screen:
+The name is a [snippet variable](../../live/snippets), a [tunable parameter](../../live/params), or a [function written in C++/Python](#in-cpython). It can be a point of the scene or of the screen:
 
 | Value | Where the item goes |
 | --- | --- |
@@ -65,18 +65,31 @@ void main() {
 
 The label stays on this point when you move or resize the shader, and when the view itself moves.
 
-## In C++
+## In C++/Python
 
-To follow a point computed in C++, register the point and follow its vertex 0:
+To follow a point computed in C++/Python, register the point and follow its vertex 0:
 
-```c++ title="main.cpp"
-auto particle = Point::Add([] (TimeObject t) -> vec {
-    float angle = t.inner_time;
-    return vec(cos(angle), sin(angle), 0);
-});
+=== "C++"
 
-deck.registerObject("particle", particle);
-```
+    ```c++ title="main.cpp"
+    auto particle = Point::Add([] (TimeObject t) -> vec {
+        float angle = t.inner_time;
+        return vec(cos(angle), sin(angle), 0);
+    });
+
+    deck.registerObject("particle", particle);
+    ```
+
+=== "Python"
+
+    ```python title="talk.py"
+    def position(t):
+        angle = t.inner_time
+        return np.cos(angle), np.sin(angle), 0
+
+    particle = slope.Point.Add(position)
+    deck.registerObject("particle", particle)
+    ```
 
 ```yaml title="deck.yaml"
 - object: particle
@@ -85,4 +98,4 @@ deck.registerObject("particle", particle);
   offset: [0.03, 0.03]
 ```
 
-A placer is a function that returns a position on the screen, `deck.registerPlacer("cursor", []{ return my_position(); })`. For `track` and `tracker`, see [pure C++](../../workflow/primitives#tracking).
+A placer is a function that returns a position on the screen, `deck.registerPlacer("cursor", []{ return my_position(); })`, or `deck.registerPlacer("cursor", my_position)` in Python. For `track` and `tracker`, see [pure C++](../../workflow/primitives#tracking).

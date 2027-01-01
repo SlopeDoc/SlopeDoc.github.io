@@ -19,7 +19,7 @@ Insist on the convergence plot.
 
 ## Linking notes to slides
 
-Give the file to the show once, then put the slides that share a note between a tag and ``ClosePromptTag``:
+In C++, give the file to the show once, then put the slides that share a note between a tag and ``ClosePromptTag``:
 
 ```c++
     show.setScriptFile("notes.txt"); // path relative to the project folder

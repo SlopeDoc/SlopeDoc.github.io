@@ -5,7 +5,7 @@ title: Step by step example
 Let's create a simple set of slides, in the full C++ way, to show how the library works.
 
 !!! warning "Deprecated"
-    Writing the slides in pure C++ gives you full control, but most slides don't need it. Use a [deck](../deck/getting_started/) instead, and keep C++ for the [objects](../deck/objects/) you show in it.
+    Writing the slides in pure C++ gives you full control, but most slides don't need it. Use a [deck](../deck/getting_started/) instead, and keep C++/Python for the [objects](../deck/objects/) you show in it.
 
 ## Simple template
 

@@ -27,7 +27,7 @@ Here are the files you can include in your shaders, with their functions and sma
     | `sceneOcclusion(world_pos, fade)` | soft occlusion, 0..1, easing over `fade` world units |
     | `sceneWorldPos()` | world-space position of the 3D scene's surface at this fragment |
 
-    A raymarched scene with an orbit camera, without any C++ for the camera:
+    A raymarched scene with an orbit camera, without any C++/Python for the camera:
 
     ```glsl
     #include <sdf.glsl>
@@ -48,7 +48,7 @@ Here are the files you can include in your shaders, with their functions and sma
     }
     ```
 
-    A similar scene, but with polyscope's camera, and hidden by the meshes in front of it. Calling `visibleOverScene` turns depth compositing on, no C++ needed (see [The 3D Scene](../scene)):
+    A similar scene, but with polyscope's camera, and hidden by the meshes in front of it. Calling `visibleOverScene` turns depth compositing on, no C++/Python needed (see [The 3D Scene](../scene)):
 
     ```glsl
     #include <camera.glsl>

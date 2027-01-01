@@ -19,17 +19,28 @@ It also takes a [`transform:`](../transforms), like every [polyscope primitive](
 
 For a single point, use `point:`, which follows a [snippet variable](../snippet_objects#points).
 
-## In C++
+## In C++/Python
 
-If you compute the points, create the cloud in C++ and [register](../../deck/objects) it:
+If you compute the points, create the cloud in C++/Python and [register](../../deck/objects) it:
 
-```c++ title="main.cpp"
-vecs X(1000);
-for (auto& x : X)
-    x = vec::Random().normalized(); // points on a sphere
+=== "C++"
 
-deck.registerObject("sphere", PointCloud::Add(X, 0.01));
-```
+    ```c++ title="main.cpp"
+    vecs X(1000);
+    for (auto& x : X)
+        x = vec::Random().normalized(); // points on a sphere
+
+    deck.registerObject("sphere", PointCloud::Add(X, 0.01));
+    ```
+
+=== "Python"
+
+    ```python title="talk.py"
+    X = np.random.randn(1000, 3)
+    X /= np.linalg.norm(X, axis=1, keepdims=True)  # points on a sphere
+
+    deck.registerObject("sphere", slope.PointCloud.Add(X, 0.01))
+    ```
 
 You can then show it with `- object: sphere`. To move the points, use an [updater](../Animation).
 
@@ -44,6 +55,6 @@ A single point has more features:
 
 ??? note "```c++ Point::Add(const vec& x,scalar radius = 0.05); ```"
 ??? note "```c++ Point::Add(const DynamicParam& x,scalar radius = 0.05); ```"
-    - ```DynamicParam = std::function<vec(TimeObject)>``` a position that changes over time (a shortcut for the point's [updater](../Animation))
+    - ```DynamicParam = std::function<vec(TimeObject)>```, or a Python function of `t`. It gives a position that changes over time (a shortcut for the point's [updater](../Animation))
 ??? note "```VectorQuantityPtr Point->addVector(const vec& v)```"
     - attaches a vector to the point, see [polyscope quantities](../quantities)

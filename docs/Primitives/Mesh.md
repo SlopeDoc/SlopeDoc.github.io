@@ -17,26 +17,50 @@ What would we do without meshes? You can load one from a file, directly in the d
 
 It also takes a [`transform:`](../transforms), like every [polyscope primitive](../polyscope_primitives).
 
-## In C++
+## In C++/Python
 
-If you want to compute a mesh or deform it, create it in C++ and [register](../../deck/objects) it:
+If you want to compute a mesh or deform it, create it in C++/Python and [register](../../deck/objects) it:
 
-```c++ title="main.cpp"
-auto bunny = Mesh::Add("bunny.obj");
-deck.registerObject("bunny", bunny);
-```
+=== "C++"
 
-You can then show it with `- object: bunny`. To deform it, call `updateMesh` in an [updater](../Animation#in-c), with the new positions of the vertices:
+    ```c++ title="main.cpp"
+    auto bunny = Mesh::Add("bunny.obj");
+    deck.registerObject("bunny", bunny);
+    ```
 
-```c++ title="main.cpp"
-vecs V = bunny->getVertices();   // the positions at rest
-bunny->updater = [bunny, V](TimeObject t) {
-    vecs X = V;
-    for (auto& x : X)
-        x(2) *= 1 + 0.2 * std::sin(t.inner_time);
-    bunny->updateMesh(X);
-};
-```
+=== "Python"
+
+    ```python title="talk.py"
+    bunny = slope.Mesh.Add("bunny.obj")
+    deck.registerObject("bunny", bunny)
+    ```
+
+You can then show it with `- object: bunny`. To deform it, call `updateMesh` in an [updater](../Animation#complex-animations-in-cpython), with the new positions of the vertices:
+
+=== "C++"
+
+    ```c++ title="main.cpp"
+    vecs V = bunny->getVertices();   // the positions at rest
+    bunny->updater = [bunny, V](TimeObject t) {
+        vecs X = V;
+        for (auto& x : X)
+            x(2) *= 1 + 0.2 * std::sin(t.inner_time);
+        bunny->updateMesh(X);
+    };
+    ```
+
+=== "Python"
+
+    ```python title="talk.py"
+    V = bunny.getVertices()   # the positions at rest
+
+    def stretch(t):
+        X = V.copy()
+        X[:, 2] *= 1 + 0.2 * np.sin(t.inner_time)
+        bunny.updateMesh(X)
+
+    bunny.updater = stretch
+    ```
 
 ??? note "```c++ Mesh::Add(const std::string& path, bool smooth = true); ```"
     - ```const std::string& path``` if relative then look in [data path](../../options).
@@ -52,10 +76,19 @@ bunny->updater = [bunny, V](TimeObject t) {
 You can display a scalar field with [Quantities](../quantities), as for any field.
 But slope also has its own scalar field, which appears and disappears smoothly:
 
-```c++ title="main.cpp"
-Vec height = bunny->eval([](const vec& x) { return x(1); });
-deck.registerObject("height", MeshScalarField::Add(bunny, "height", height));
-```
+=== "C++"
+
+    ```c++ title="main.cpp"
+    Vec height = bunny->eval([](const vec& x) { return x(1); });
+    deck.registerObject("height", MeshScalarField::Add(bunny, "height", height));
+    ```
+
+=== "Python"
+
+    ```python title="talk.py"
+    height = V[:, 1]
+    deck.registerObject("height", slope.MeshScalarField.Add(bunny, "height", height))
+    ```
 
 ```yaml title="deck.yaml"
 - object: bunny

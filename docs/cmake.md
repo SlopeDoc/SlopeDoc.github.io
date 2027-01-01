@@ -2,7 +2,7 @@
 title: Build & CMake Integration
 ---
 
-Slope is designed to be easily integrated on top of any cmake project in order to merge scientific code and your presentations!
+Slope is designed to be easily integrated on top of any cmake project in order to merge scientific code and your presentations! For a Python talk, you don't need CMake, see [Python decks](../deck/python).
 
 === "In CMakeLists.txt"
     

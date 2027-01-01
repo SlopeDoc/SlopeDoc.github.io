@@ -33,10 +33,18 @@ When you set the background on a slide, the next slides keep it until you change
 - background: [0.05, 0.05, 0.08]   # or fixed
 ```
 
-## In C++
+## In C++/Python
 
-`Color("name")` is the named color, and `Color(r, g, b)` a fixed one:
+`Color("name")` is the named color, and `Color(r, g, b)` a fixed one. In Python, write `slope.Color`:
 
-```c++ title="main.cpp"
-box->color = Color("palette/spot");
-```
+=== "C++"
+
+    ```c++ title="main.cpp"
+    bunny->setColor(Color("palette/spot"));
+    ```
+
+=== "Python"
+
+    ```python title="talk.py"
+    bunny.setColor(slope.Color("palette/spot"))
+    ```

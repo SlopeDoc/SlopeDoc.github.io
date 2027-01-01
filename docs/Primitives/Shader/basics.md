@@ -172,44 +172,78 @@ To place a label on a point *of that space*, use `follow:`, see the
 
 The text of the file is copied in place of the `#include` line, before the shader is compiled. You can use `#pragma once`. Files that include each other in a loop give an error.
 
-## In C++
+## In C++/Python
 
 The deck is enough for most shaders with a single pass. For several passes, feedback from the previous frame
-(ping-pong) or storage buffers, create the shader in C++, see [advanced usage](../advanced), then [register](../../../deck/objects) it:
+(ping-pong) or storage buffers, create the shader in C++/Python, see [advanced usage](../advanced), then [register](../../../deck/objects) it:
 
-```c++ title="main.cpp"
-auto fx = Shader::FromFile("field.frag");
-deck.registerObject("field", fx);
-```
+=== "C++"
+
+    ```c++ title="main.cpp"
+    auto fx = Shader::FromFile("field.frag");
+    deck.registerObject("field", fx);
+    ```
+
+=== "Python"
+
+    ```python title="talk.py"
+    fx = slope.Shader.FromFile("field.frag")
+    deck.registerObject("field", fx)
+    ```
 
 Declare `uniform float radius;` in the shader, then set a fixed value:
 
-```c++
-fx->set("radius", 0.3f);
-```
+=== "C++"
+
+    ```c++
+    fx->set("radius", 0.3f);
+    ```
+
+=== "Python"
+
+    ```python
+    fx.set("radius", 0.3)
+    ```
 
 or bind it to a function, called every frame:
 
-```c++
-fx->bind("radius", [&]{ return slider_value; });
-```
+=== "C++"
 
-`set`/`bind` accept `float`, `int`, `vec2`, `vec` (vec3) and `RGBA` (vec4).
+    ```c++
+    fx->bind("radius", [&]{ return slider_value; });
+    ```
+
+=== "Python"
+
+    ```python
+    fx.bind("radius", lambda: slider_value)
+    ```
+
+`set`/`bind` accept `float`, `int`, `vec2`, `vec` (vec3) and `RGBA` (vec4). In Python, give a number, or a list of 2 to 4 numbers.
 
 You can also give `bind` **only a name**. The uniform then takes the value of the [parameter or snippet variable](../../../live/snippets) with that name:
 
-```c++
-fx->bind("reveal");                          // uniform <- the value called "reveal"
-fx->bind({"show_field", "show_basin"});      // several at once
-```
+=== "C++"
+
+    ```c++
+    fx->bind("reveal");                          // uniform <- the value called "reveal"
+    fx->bind({"show_field", "show_basin"});      // several at once
+    ```
+
+=== "Python"
+
+    ```python
+    fx.bind("reveal")                          # uniform <- the value called "reveal"
+    fx.bind(["show_field", "show_basin"])      # several at once
+    ```
 
 This works for values with 1 to 4 components, from `float` to `vec4`. A name in a deck works in the same way.
 
 To set the `view` with one interval per axis, use `setViewRect(lo, hi)`.
 
-### On a shader registered from C++
+### On a shader registered from C++/Python
 
-`uniforms:`, `textures:` and `view:` also work on an `object:` that is a shader created in C++, for instance
+`uniforms:`, `textures:` and `view:` also work on an `object:` that is a shader created in C++/Python, for instance
 because it needs an updater:
 
 ```yaml title="deck.yaml"
@@ -221,5 +255,5 @@ because it needs an updater:
 
 The parameters are named after the object, not after the `id:` of the item, so they are the
 same on every slide that shows it. A hot reload only changes what the deck has set, and keeps what
-you bound in C++. Write these keys on one item only, otherwise you get a warning. They do
+you bound in C++/Python. Write these keys on one item only, otherwise you get a warning. They do
 not work on an `object:` that is a group or is not a shader.

@@ -4,7 +4,7 @@ title: Paths, Caches & Options
 
 ## Main paths
 
-Slope reads and writes files in a few folders. You can set them on the command line, or in the main file:
+Slope reads and writes files in a few folders. You can set them on the command line, or in the main file in C++. In [Python](../deck/python), the folder of the script is the project folder, so you don't need `--project_path`, and you replace `./project_exe --project_path ...` with `python talk.py`:
 
 ??? note "```std::string ProjectPath```"
     path from the executable to the project folder. It ***must*** be set on the command line:
@@ -24,7 +24,7 @@ You can set some other important variables in the main file.
 
 Slope finds ```pdflatex```, ImageMagick, Ghostscript, ```ffmpeg``` and ```ffprobe``` automatically, even if you install them after the build. If one is not found, give its path with an environment variable: ```SLOPE_PDFLATEX```, ```SLOPE_MAGICK```, ```SLOPE_GHOSTSCRIPT```, ```SLOPE_FFMPEG``` or ```SLOPE_FFPROBE```.
 
-You can also set them in the main file:
+In C++, you can also set them in the main file:
 
 ??? note "Paths to the dependencies"
     ```c++
@@ -37,7 +37,7 @@ You can also set them in the main file:
 
 ## Screen resolution
 
-All coordinates in slope are relative to the screen size. To match your screen, set the resolution on the command line, or with global variables:
+All coordinates in slope are relative to the screen size. To match your screen, set the resolution on the command line, or with global variables in C++:
 
 ```
 ./project_exe --project_path /home/.../slope_project --resolution 500x800
@@ -53,7 +53,7 @@ All coordinates in slope are relative to the screen size. To match your screen, 
 
 | Flag | Effect |
 | --- | --- |
-| ``--project_path <dir>`` | the project folder, required |
+| ``--project_path <dir>`` | the project folder, required in C++ |
 | ``--data_path <dir>`` | where data is fetched from, the project path by default |
 | ``--resolution WxH`` | window size, ``1920x1080`` by default |
 | ``--export`` | render the deck to a PDF and quit, see [exporting](presenter/export.md) |

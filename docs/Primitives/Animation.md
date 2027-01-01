@@ -2,7 +2,7 @@
 title: Animation
 ---
 
-For simple animations, you can stay entirely in the deck. For more complex ones, write them in C++ or Python, see at the end of this page.
+For simple animations, you can stay entirely in the deck. For more complex ones, write them in C++/Python, see at the end of this page.
 
 To make something move, write its motion in a [snippet](../../live/snippets) and use its name in the deck. It is reloaded when you save:
 
@@ -19,7 +19,7 @@ return vec3(math.cos(t.from_begin), math.sin(t.from_begin), 0)
 Here `t` gives the time, the current slide and the keyframes described below.
 
 ??? note "What `t` contains"
-    `t` is called a `TimeObject` in C++ and Python. It contains:
+    `t` is called a `TimeObject` in C++/Python. It contains:
 
     - ```from_begin``` (s) : time from start of the program
     - ```from_action``` (s) : time from last slide change
@@ -51,10 +51,20 @@ If no slide has this name, they return false and you get a warning in the termin
 
 For a smooth change, or one in several stages, two functions measure how far you are from a keyframe:
 
-```c++
-int stage = std::clamp(t.slidesSinceKeyframe("build"), 0, 3);   // in slides
-scalar a  = smoothstep(t.secondsSinceKeyframe("wobble") / 0.8); // in seconds
-```
+=== "C++"
+
+    ```c++
+    int stage = std::clamp(t.slidesSinceKeyframe("build"), 0, 3);   // in slides
+    scalar a  = smoothstep(t.secondsSinceKeyframe("wobble") / 0.8); // in seconds
+    ```
+
+=== "Python"
+
+    ```python
+    stage = np.clip(t.slidesSinceKeyframe("build"), 0, 3)      # in slides
+    a = np.clip(t.secondsSinceKeyframe("wobble") / 0.8, 0, 1)  # in seconds
+    a = a * a * (3 - 2 * a)                                    # smoothstep
+    ```
 
 - ```t.slidesSinceKeyframe("label")``` : number of slides since the keyframe, 0 on it and negative before.
 - ```t.secondsSinceKeyframe("label")``` : seconds since that keyframe was **reached**, and 0 before. Unlike `from_action`, it is not set back to 0 at every slide.
@@ -81,7 +91,7 @@ alpha = t.sinceKeyframe("reveal");
     - Both functions take a last argument `sequential`. With it, one weight goes back to 0 before the next one starts to rise, so two states are never mixed.
     - `slidesSinceKeyframe` returns a large negative value for an unknown name, so tests like `>= n` are false.
 
-All these functions exist in snippets too. For example, to move an object up at the keyframe `up`:
+All these functions have the same names in Python and in snippets. For example, to move an object up at the keyframe `up`:
 
 ```lua title="snippets.lua"
 --- height
@@ -97,7 +107,7 @@ return vec3(0, 0, 0.5 * t.sinceKeyframe("up"))
 
 In a shader, leave out the `t.` and write `sinceKeyframe("up")`.
 
-## Complex animations in C++ or Python
+## Complex animations in C++/Python
 
 For complex animations, you might want to control each part of an object at each frame. To do so, every primitive has an updater, a function called at each frame that can change the primitive over time. It receives `t` as an argument. In [Python](../../deck/python#animation), the updater is reloaded when you save the script. In C++, you have to rebuild after each edit, so to avoid this, put its constants in [parameters](../../live/params), and often the motion itself in a [snippet](../../live/snippets). Both are reloaded when you save.
 
