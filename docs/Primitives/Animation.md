@@ -2,7 +2,7 @@
 title: Animation
 ---
 
-For simple animations, you can stay entierly in the deck. For more complex ones, write them in C++, see at the end of this page.
+For simple animations, you can stay entirely in the deck. For more complex ones, write them in C++ or Python, see at the end of this page.
 
 To make something move, write its motion in a [snippet](../../live/snippets) and use its name in the deck. It is reloaded when you save:
 
@@ -19,7 +19,7 @@ return vec3(math.cos(t.from_begin), math.sin(t.from_begin), 0)
 Here `t` gives the time, the current slide and the keyframes described below.
 
 ??? note "What `t` contains"
-    `t` is called a `TimeObject` in C++. It contains:
+    `t` is called a `TimeObject` in C++ and Python. It contains:
 
     - ```from_begin``` (s) : time from start of the program
     - ```from_action``` (s) : time from last slide change
@@ -97,21 +97,38 @@ return vec3(0, 0, 0.5 * t.sinceKeyframe("up"))
 
 In a shader, leave out the `t.` and write `sinceKeyframe("up")`.
 
-## Complex animations in C++
+## Complex animations in C++ or Python
 
-For complex animations, you might want to control each part of an object at each frame. To do so, every primitive has an updater, a function called at each frame that can change the primitive over time. It receives `t` as an argument. You have to rebuild after each edit, so to avoid this, put its constants in [parameters](../../live/params), and often the motion itself in a [snippet](../../live/snippets). Both are reloaded when you save.
+For complex animations, you might want to control each part of an object at each frame. To do so, every primitive has an updater, a function called at each frame that can change the primitive over time. It receives `t` as an argument. In [Python](../../deck/python#animation), the updater is reloaded when you save the script. In C++, you have to rebuild after each edit, so to avoid this, put its constants in [parameters](../../live/params), and often the motion itself in a [snippet](../../live/snippets). Both are reloaded when you save.
 
-```c++ title="main.cpp"
-auto pc = PointCloud::Add(positions);
-pc->updater = [pc] (TimeObject t) {
-    if (t.afterKeyframe("noise_on")) {
-        auto P = pc->getPoints();
-        for (auto& x : P)
-            x(0) += std::sin(t.inner_time);
-        pc->updateCloud(P);
-    }
-};
-deck.registerObject("cloud", pc);
-```
+=== "C++"
+
+    ```c++ title="main.cpp"
+    auto pc = PointCloud::Add(positions);
+    pc->updater = [pc, positions] (TimeObject t) {
+        if (t.afterKeyframe("noise_on")) {
+            auto P = positions;
+            for (auto& x : P)
+                x(0) += std::sin(t.inner_time);
+            pc->updateCloud(P);
+        }
+    };
+    deck.registerObject("cloud", pc);
+    ```
+
+=== "Python"
+
+    ```python title="talk.py"
+    pc = slope.PointCloud.Add(positions)
+
+    def add_noise(t):
+        if t.afterKeyframe("noise_on"):
+            P = positions.copy()
+            P[:, 0] += np.sin(t.inner_time)
+            pc.updateCloud(P)
+
+    pc.updater = add_noise
+    deck.registerObject("cloud", pc)
+    ```
 
 You can also test `t.relative_frame_number`, but if you insert a slide, all these frame numbers become wrong. In pure C++, you can also [replace the updater](../../workflow/primitives#updaters-and-keyframes) from a given slide on.
