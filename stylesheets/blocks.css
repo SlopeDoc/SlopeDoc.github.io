@@ -1,0 +1,188 @@
+[data-md-color-scheme="default"] {
+  --slope-code-bg: #fafafa;
+  --slope-note-bg: #eef2fb;
+  --slope-code-name: #00747a;
+  --slope-code-key: #0b62c4;
+}
+
+[data-md-color-scheme="slate"] {
+  --slope-code-bg: #262934;
+  --slope-note-bg: #272d42;
+  --slope-code-name: #5cc4c6;
+  --slope-code-key: #7fb0f5;
+}
+
+/* The videos and slides have a white background, soften it in the dark */
+[data-md-color-scheme="slate"] .md-typeset :is(video, iframe, img:not(.twemoji)):not(:fullscreen) {
+  border-radius: 0.2rem;
+  filter: brightness(0.88);
+}
+
+/* Column and text: about 85 to 90 characters per line */
+.md-grid {
+  max-width: 66.1rem;
+}
+
+.md-typeset {
+  font-size: 0.9rem;
+}
+
+.md-content__inner > p,
+.md-content__inner > ul,
+.md-content__inner > ol {
+  max-width: 33rem;
+}
+
+/* Spacing doubles at each level: 0.5em inside an example, 1em between
+   paragraphs, 1.7em after an example, about 3.3em between sections */
+.md-typeset p:has(+ .highlight),
+.md-typeset p:has(+ .md-typeset__scrollwrap) {
+  margin-bottom: 0.5em;
+}
+
+.md-typeset .highlight {
+  margin: 0.5em 0 1.7em;
+}
+
+.md-typeset .highlight:has(+ .highlight) {
+  margin-bottom: 0;
+}
+
+.md-typeset .highlight + .highlight {
+  margin-top: 0.2em;
+}
+
+.md-typeset .highlight:has(+ details) {
+  margin-bottom: 0.8em;
+}
+
+.md-typeset h2 {
+  margin-top: 2.1em;
+}
+
+/* Code */
+.md-typeset pre > code {
+  padding: 0.8em 1.2em;
+  background-color: var(--slope-code-bg);
+  font-size: 0.72em;
+  line-height: 1.6;
+}
+
+.md-typeset .highlight > pre {
+  margin: 0;
+}
+
+/* File name: small and grey, on the same background as the code */
+.md-typeset .highlight > .filename {
+  margin: 0;
+  padding: 0.7em 1.35em 0;
+  border-bottom: none;
+  background-color: var(--slope-code-bg);
+  font-size: 0.64em;
+  font-weight: 400;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .highlight > .filename + pre > code {
+  padding-top: 0.35em;
+}
+
+/* Folded notes: a light tint and a colored arrow, no border */
+.md-typeset details[class] {
+  margin: 0.5em 0;
+  padding: 0;
+  border: none;
+  border-radius: 0.2rem;
+  background-color: var(--slope-note-bg);
+  font-size: 0.75rem;
+}
+
+[dir] .md-typeset details[class] > summary {
+  margin: 0;
+  padding: 0.4rem 0.6rem 0.4rem 1.6rem;
+  background-color: transparent;
+  font-weight: 400;
+}
+
+[dir] .md-typeset details[class] > summary::before {
+  display: none;
+}
+
+[dir] .md-typeset details[class] > summary::after {
+  left: 0.45rem;
+  right: auto;
+  top: 0.5rem;
+  color: var(--md-typeset-a-color);
+}
+
+[dir] .md-typeset details[class] > summary code {
+  padding: 0;
+  background-color: transparent;
+  box-shadow: none;
+  font-weight: 400;
+}
+
+[dir] .md-typeset details[class] > summary:hover {
+  color: var(--md-accent-fg-color);
+}
+
+.md-typeset details[class] > :not(summary) {
+  margin-left: 1.6rem;
+  margin-right: 0.8rem;
+}
+
+.md-typeset details[class]:focus-within,
+.md-typeset details[class][open] {
+  box-shadow: none;
+}
+
+/* Tables and videos */
+.md-typeset .md-typeset__table {
+  display: block;
+}
+
+.md-typeset .md-typeset__table > table:not([class]) {
+  display: table;
+  width: 100%;
+}
+
+/* Code in tabs */
+.md-typeset .tabbed-block > .highlight:first-child {
+  margin-top: 0;
+}
+
+/* Colors of the inline code, a single name is teal */
+.md-typeset :not(pre) > code:not(.highlight),
+.md-typeset code.highlight :is(.nc, .kt) {
+  color: var(--slope-code-name);
+}
+
+.md-typeset code.highlight .nt {
+  color: var(--slope-code-key);
+}
+
+/* The code of a link keeps the color of the link */
+.md-typeset a code:not(.highlight),
+.md-typeset a code.highlight span[class] {
+  color: inherit;
+}
+
+/* Side menus: same proportion to the text as in the default theme */
+.md-nav {
+  font-size: 0.79rem;
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-sidebar {
+    width: 13.4rem;
+  }
+
+  [dir] .md-sidebar .md-sidebar__inner {
+    padding-right: 0.6rem;
+  }
+}
+
+/* Page title as dark as the section titles */
+.md-typeset h1 {
+  color: var(--md-default-fg-color);
+}

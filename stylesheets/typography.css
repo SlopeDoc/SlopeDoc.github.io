@@ -1,0 +1,39 @@
+/* Change la taille de base du texte */
+:root {
+  --md-text-font-size: 2rem;  /* Par défaut ≈ 1rem (16px) */
+  --md-typeset-font-size: 2rem;
+  --md-typeset-line-height: 3;
+}
+
+/* Reference tables: like in a paper, only horizontal lines */
+.md-typeset table:not([class]) {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  border: none;
+  border-top: 1.5px solid var(--md-default-fg-color--light);
+  border-bottom: 1.5px solid var(--md-default-fg-color--light);
+  border-radius: 0;
+}
+
+.md-typeset table:not([class]) th {
+  border-bottom: 1px solid var(--md-default-fg-color--light);
+  font-weight: 600;
+}
+
+.md-typeset table:not([class]) td,
+.md-typeset table:not([class]) th {
+  padding: 0.5em 1.5em 0.5em 0;
+}
+
+.md-typeset table:not([class]) td {
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset table:not([class]) tbody tr:first-child td {
+  border-top: none;
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  background-color: transparent;
+  box-shadow: none;
+}
